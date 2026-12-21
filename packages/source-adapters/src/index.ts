@@ -913,11 +913,32 @@ function tweetId(tweet: Record<string, unknown>): string | undefined {
 
 export function mapXTweets(
   values: unknown[],
-  capturedAt: string
+  capturedAt: string,
+  options?: { originalOnly?: boolean; authorHandle?: string }
 ): DiscoveredItem[] {
   const threads = new Map<string, Record<string, unknown>[]>()
   const results: DiscoveredItem[] = []
   for (const tweet of values.map(record)) {
+    if (options?.originalOnly) {
+      const author = record(tweet.author)
+      const handle = text(
+        author.userName ?? author.user_name ?? author.screen_name
+      )
+      if (
+        !handle ||
+        handle.toLowerCase() !==
+          options.authorHandle?.replace(/^@/u, '').toLowerCase() ||
+        tweet.isRetweet === true ||
+        tweet.isQuote === true ||
+        tweet.isReply === true ||
+        tweetId(record(tweet.retweeted_tweet ?? tweet.retweetedTweet)) ||
+        tweetId(record(tweet.quoted_tweet ?? tweet.quotedTweet)) ||
+        text(tweet.inReplyToId ?? tweet.in_reply_to_status_id) ||
+        text(tweet.inReplyToUserId ?? tweet.in_reply_to_user_id) ||
+        text(tweet.inReplyToUsername ?? tweet.in_reply_to_screen_name)
+      )
+        continue
+    }
     const retweeted = record(tweet.retweeted_tweet ?? tweet.retweetedTweet)
     if (tweetId(retweeted)) {
       const mapped = mapTweet(retweeted, capturedAt)
@@ -1120,199 +1141,6 @@ export function mapXTweets(
     })
   }
   return [...unique.values()]
-}
-
-export function createTwitterApiIoProvider(options: {
-  apiKey: string
-  fetch?: typeof fetch
-  baseUrl?: string
-  captureResponse?: CaptureProviderResponse
-  userId?: string
-  onUserId?: (id: string) => Promise<void>
-  strictPagination?: boolean
-}): SourceAdapter {
-  const fetcher = options.fetch ?? fetch
-  const baseUrl = options.baseUrl ?? 'https://api.twitterapi.io'
-  return defineSourceAdapter({
-    providerId: 'twitterapi.io',
-    sourceType: 'x',
-    async discover(request) {
-      const headers = { 'X-API-Key': options.apiKey }
-      const profileUrl = new URL('/twitter/user/info', baseUrl)
-      profileUrl.searchParams.set(
-        'userName',
-        request.source.externalIdentity.replace(/^@/u, '')
-      )
-      const profile = options.userId
-        ? { data: { id: options.userId } }
-        : await fetchJson(
-            fetcher,
-            profileUrl,
-            { headers },
-            {
-              providerId: 'twitterapi.io',
-              callback: options.captureResponse,
-            }
-          )
-      const profileData = record(profile.data)
-      const userId =
-        text(profileData.id) ??
-        text(profileData.userId) ??
-        text(profileData.rest_id)
-      if (!userId)
-        throw new ProviderDiscoveryError(
-          'invalid-response',
-          'Twitter profile has no user id'
-        )
-      if (!options.userId) await options.onUserId?.(userId)
-      const timelineUrl = new URL('/twitter/user/tweet_timeline', baseUrl)
-      timelineUrl.searchParams.set('userId', userId)
-      const cursor = providerCursor(request.cursor, 'twitterapi.io')
-      if (cursor) timelineUrl.searchParams.set('cursor', cursor)
-      const payload = await fetchJson(
-        fetcher,
-        timelineUrl,
-        { headers },
-        {
-          providerId: 'twitterapi.io',
-          callback: options.captureResponse,
-        }
-      )
-      const data = record(payload.data)
-      const rawTweetsValue = data.tweets ?? payload.tweets
-      if (!Array.isArray(rawTweetsValue))
-        throw new ProviderDiscoveryError(
-          'invalid-response',
-          'Twitter timeline has no tweet array'
-        )
-      const hasNextPage = data.has_next_page ?? payload.has_next_page
-      if (options.strictPagination && typeof hasNextPage !== 'boolean')
-        throw new ProviderDiscoveryError(
-          'invalid-response',
-          'Twitter timeline has no pagination flag'
-        )
-      if (
-        options.strictPagination &&
-        hasNextPage === true &&
-        !text(data.next_cursor ?? data.nextCursor ?? payload.next_cursor)
-      )
-        throw new ProviderDiscoveryError(
-          'invalid-response',
-          'Twitter timeline has no next cursor'
-        )
-      const rawTweets = rawTweetsValue
-      const capturedAt = new Date().toISOString()
-      const items = limitItems(mapXTweets(rawTweets, capturedAt), request.limit)
-      return {
-        items,
-        rawCount: rawTweets.length,
-        oldestPublishedAt: rawTweets
-          .map((value) => {
-            const tweet = record(value)
-            return isoDate(tweet.createdAt ?? tweet.created_at)
-          })
-          .filter((value): value is string => Boolean(value))
-          .sort()[0],
-        nextCursor: updateProviderCursor(
-          request.cursor,
-          'twitterapi.io',
-          hasNextPage === false
-            ? undefined
-            : text(data.next_cursor ?? data.nextCursor ?? payload.next_cursor)
-        ),
-      }
-    },
-  })
-}
-
-export async function fetchTwitterApiIoArticle(options: {
-  apiKey: string
-  tweetId: string
-  canonicalUrl: string
-  fetch?: typeof fetch
-  baseUrl?: string
-  captureResponse?: CaptureProviderResponse
-}): Promise<{ title: string; body: string; canonicalUrl: string }> {
-  if (!options.apiKey) {
-    throw new ProviderDiscoveryError(
-      'credential',
-      'X Article provider is not configured'
-    )
-  }
-  if (!/^\d+$/u.test(options.tweetId) || !isXArticleUrl(options.canonicalUrl)) {
-    throw new ProviderDiscoveryError(
-      'invalid-response',
-      'X Article identity is invalid'
-    )
-  }
-  const baseUrl = options.baseUrl ?? 'https://api.twitterapi.io'
-  const fetcher = options.fetch ?? fetch
-  const headers = { 'X-API-Key': options.apiKey }
-  const fetchArticle = async (tweetId: string) => {
-    const url = new URL('/twitter/article', baseUrl)
-    url.searchParams.set('tweet_id', tweetId)
-    return fetchJson(
-      fetcher,
-      url,
-      { headers },
-      {
-        providerId: 'twitterapi.io-article',
-        callback: options.captureResponse,
-      }
-    )
-  }
-  let payload = await fetchArticle(options.tweetId)
-  if (payload.status === 'failed') {
-    // Older records saved the repost ID as the content's external ID.
-    // Resolve it once; discovery records continue to retain the repost ID.
-    const tweetUrl = new URL('/twitter/tweets', baseUrl)
-    tweetUrl.searchParams.set('tweet_ids', options.tweetId)
-    const tweets = await fetchJson(
-      fetcher,
-      tweetUrl,
-      { headers },
-      {
-        providerId: 'twitterapi.io-tweets',
-        callback: options.captureResponse,
-      }
-    )
-    const tweet = array(tweets.tweets)
-      .map(record)
-      .find((candidate) => tweetId(candidate) === options.tweetId)
-    const originalId = tweetId(
-      record(tweet?.retweeted_tweet ?? tweet?.retweetedTweet)
-    )
-    if (
-      originalId &&
-      /^\d+$/u.test(originalId) &&
-      originalId !== options.tweetId
-    ) {
-      payload = await fetchArticle(originalId)
-    }
-  }
-  if (payload.status !== 'success') {
-    throw new ProviderDiscoveryError(
-      'invalid-response',
-      'X Article provider did not succeed'
-    )
-  }
-  const article = record(payload.article)
-  const title = text(article.title)
-  const body = array(article.contents)
-    .map((entry) => text(record(entry).text))
-    .filter((part): part is string => Boolean(part))
-    .join('\n\n')
-  if (!title || body.length < 200) {
-    throw new ProviderDiscoveryError(
-      'invalid-response',
-      'X Article body is incomplete'
-    )
-  }
-  return {
-    title,
-    body,
-    canonicalUrl: canonicalArticleUrl(options.canonicalUrl),
-  }
 }
 
 function channelHandle(identity: string): string {
@@ -1536,6 +1364,7 @@ export function createYouTubeDataApiProvider(options: {
 
 export function createTikHubXProvider(options: {
   token: string
+  originalOnly?: boolean
   fetch?: typeof fetch
   baseUrl?: string
   captureResponse?: CaptureProviderResponse
@@ -1568,17 +1397,31 @@ export function createTikHubXProvider(options: {
       const items = limitItems(
         mapXTweets(
           candidates.map((tweet) => record(record(tweet).tweet ?? tweet)),
-          capturedAt
+          capturedAt,
+          {
+            originalOnly: options.originalOnly,
+            authorHandle: request.source.externalIdentity,
+          }
         ),
         request.limit
       )
-      if (!items.length && candidates.length)
+      if (
+        !items.length &&
+        candidates.length &&
+        !(
+          options.originalOnly &&
+          candidates.some((tweet) =>
+            tweetId(record(record(tweet).tweet ?? tweet))
+          )
+        )
+      )
         throw new ProviderDiscoveryError(
           'invalid-response',
           'TikHub X response contains no recognizable tweets'
         )
       return {
         items,
+        rawCount: candidates.length,
         nextCursor: updateProviderCursor(
           request.cursor,
           'tikhub-x',

@@ -40,6 +40,8 @@ import {
   createFileModelCredentialStore,
   createProviderLoginManager,
   createSingleTableModelGateway,
+  createPromptLibrary,
+  PromptLibraryError,
   listSingleTableModelProviders,
   listSingleTableModels,
   normalizeSingleTableProviderId,
@@ -65,6 +67,12 @@ import {
   collectionHistorySummary,
 } from './collection-run.js'
 import { createCollectionScheduler } from './collection-scheduler.js'
+import { readBilling, newRunBilling } from './run-billing.js'
+import { legacyRunBilling } from './legacy-run-billing.js'
+import {
+  createBalanceReader,
+  activeBalanceRefreshes,
+} from './platform-balances.js'
 
 const scoreNames = {
   interest_fit: 'interestFit',
@@ -74,12 +82,6 @@ const scoreNames = {
 } as const
 
 const providerDefinitions = [
-  {
-    id: 'twitterapi.io',
-    name: 'TwitterAPI.io',
-    sourceType: 'x',
-    secretName: 'TWITTERAPI_IO_KEY',
-  },
   {
     id: 'tikhub-x',
     name: 'TikHub X',
@@ -115,13 +117,13 @@ const providerRouteDefinitions = [
     id: 'x_list',
     name: 'X 博主作品列表',
     description: '获取 X 博主发布的作品列表及随列表返回的互动数据。',
-    availableProviders: ['twitterapi.io', 'tikhub-x'],
+    availableProviders: ['tikhub-x'],
   },
   {
     id: 'x_article',
     name: 'X 文章正文',
     description: '补全 X Article 或帖子中链接文章的正文。',
-    availableProviders: ['twitterapi.io', 'native-http'],
+    availableProviders: ['native-http'],
   },
   {
     id: 'youtube_list',
@@ -441,10 +443,9 @@ async function feedItem(
       ? JSON.parse(String(row.reposted_by_json))
       : undefined,
     video: (() => {
-      const extra = JSON.parse(String(row.analysis_extra_json || '{}')) as Record<
-        string,
-        unknown
-      >
+      const extra = JSON.parse(
+        String(row.analysis_extra_json || '{}')
+      ) as Record<string, unknown>
       const videoAssets =
         extra.videoAssets && typeof extra.videoAssets === 'object'
           ? (extra.videoAssets as Record<string, unknown>)
@@ -477,14 +478,15 @@ async function feedItem(
         ...(transcript?.languageCode
           ? { transcriptLanguage: transcript.languageCode }
           : {}),
-        ...(transcript?.format
-          ? { transcriptFormat: transcript.format }
-          : {}),
+        ...(transcript?.format ? { transcriptFormat: transcript.format } : {}),
         ...(typeof videoAssets?.transcriptChinese === 'string'
           ? { transcriptChinese: videoAssets.transcriptChinese }
           : {}),
         ...(typeof videoAssets?.transcriptChineseFetchedAt === 'string'
-          ? { transcriptChineseFetchedAt: videoAssets.transcriptChineseFetchedAt }
+          ? {
+              transcriptChineseFetchedAt:
+                videoAssets.transcriptChineseFetchedAt,
+            }
           : {}),
       }
       if (
@@ -585,7 +587,16 @@ export function createSingleTableServiceApp(options: {
   ) => Promise<{ status: 'succeeded'; message: string }>
   providerFetch?: typeof fetch
   collectionProvider?: import('@qiushui-airadar/pipeline').SingleTableSourceProvider
+  billingFetch?: typeof fetch
 }) {
+  const promptLibrary = createPromptLibrary(
+    options.promptsRoot ??
+      path.resolve(
+        import.meta.dirname,
+        '../../../docs/prompts/single-table-content'
+      ),
+    options.dataRoot
+  )
   let repository: SingleTableRepository | undefined
   let server: Server | undefined
   let scheduler: ReturnType<typeof createCollectionScheduler> | undefined
@@ -881,6 +892,159 @@ export function createSingleTableServiceApp(options: {
         void (async () => {
           const url = new URL(request.url ?? '/', `http://${address.host}`)
           const method = request.method ?? 'GET'
+          const billingMatch =
+            /^\/api\/collection-runs\/([a-f\d-]{36})\/(billing|balances\/refresh)$/u.exec(
+              url.pathname
+            )
+          if (billingMatch) {
+            const id = billingMatch[1]!
+            const current = await readCollectionRun(options.dataRoot)
+            let run = current?.id === id ? current : undefined
+            if (!run) {
+              try {
+                run = JSON.parse(
+                  await readFile(
+                    path.join(
+                      options.dataRoot,
+                      'collection-runs',
+                      id + '.json'
+                    ),
+                    'utf8'
+                  )
+                ) as import('./collection-run.js').CollectionRun
+              } catch (error) {
+                if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
+                  throw error
+              }
+            }
+            if (!run)
+              return send(response, 404, { message: '执行记录不存在。' })
+            let report =
+              (await readBilling(options.dataRoot, id)) ??
+              run.billing ??
+              (['running', 'paused'].includes(run.status)
+                ? newRunBilling(run.startedAt)
+                : await legacyRunBilling(
+                    options.dataRoot,
+                    run,
+                    activeRepository
+                  ))
+            if (
+              report.tracking === 'legacy' &&
+              report.backfilledAt &&
+              report.backfillVersion !== 2
+            )
+              report = await legacyRunBilling(
+                options.dataRoot,
+                run,
+                activeRepository
+              )
+            if (billingMatch[2] === 'billing' && method === 'GET') {
+              const entries: unknown[] = []
+              let nextCursor: number | undefined
+              if (url.searchParams.get('details') === '1') {
+                const requested = Number(url.searchParams.get('cursor') ?? 0)
+                const cursor =
+                  Number.isInteger(requested) && requested >= 0 ? requested : 0
+                let lines: string[] = []
+                try {
+                  lines = (
+                    await readFile(
+                      path.join(
+                        options.dataRoot,
+                        'collection-runs',
+                        `${id}-costs.jsonl`
+                      ),
+                      'utf8'
+                    )
+                  )
+                    .split('\n')
+                    .filter(Boolean)
+                } catch (error) {
+                  if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
+                    throw error
+                }
+                for (const line of lines.slice(cursor, cursor + 100)) {
+                  try {
+                    entries.push(JSON.parse(line))
+                  } catch {
+                    /* Report marks corrupt rows unknown. */
+                  }
+                }
+                if (cursor + 100 < lines.length) nextCursor = cursor + 100
+              }
+              return send(response, 200, { report, entries, nextCursor })
+            }
+            if (billingMatch[2] === 'balances/refresh' && method === 'POST') {
+              if (!localOrigin(request.headers.origin, request.headers.host))
+                return send(response, 403, {
+                  message: '只能从本机页面查询余额。',
+                })
+              const activeRefresh = activeBalanceRefreshes.get(
+                path.join(options.dataRoot, id)
+              )
+              const balances = await (
+                activeRefresh ??
+                createBalanceReader({
+                  dataRoot: options.dataRoot,
+                  secretFile: options.secretFile,
+                  fetcher: options.billingFetch,
+                })
+              )(report.plannedProviders)
+              return send(response, 200, {
+                balances,
+                at: new Date().toISOString(),
+              })
+            }
+          }
+          if (url.pathname === '/api/prompts' && method === 'GET')
+            return send(response, 200, { items: await promptLibrary.list() })
+          const promptMatch = /^\/api\/prompts\/([^/]+)(\/restore)?$/u.exec(
+            url.pathname
+          )
+          if (promptMatch) {
+            try {
+              const name = decodeURIComponent(promptMatch[1]!)
+              if (method === 'GET' && !promptMatch[2])
+                return send(response, 200, await promptLibrary.read(name))
+              if (
+                (method === 'PUT' && !promptMatch[2]) ||
+                (method === 'POST' && promptMatch[2])
+              ) {
+                if (!localOrigin(request.headers.origin, request.headers.host))
+                  return send(response, 403, {
+                    message: '只能从本机页面修改提示词。',
+                  })
+                const body = await bodyOf(request)
+                if (typeof body.revision !== 'string')
+                  return send(response, 400, {
+                    message: '缺少文件版本，请重新打开文件。',
+                  })
+                if (promptMatch[2] && typeof body.versionId !== 'string')
+                  return send(response, 400, {
+                    message: '请选择需要恢复的历史版本。',
+                  })
+                if (!promptMatch[2] && typeof body.content !== 'string')
+                  return send(response, 400, { message: '缺少提示词内容。' })
+                const result = promptMatch[2]
+                  ? await promptLibrary.restore(
+                      name,
+                      body.versionId as string,
+                      body.revision
+                    )
+                  : await promptLibrary.save(
+                      name,
+                      body.content as string,
+                      body.revision
+                    )
+                return send(response, 200, result)
+              }
+            } catch (error) {
+              if (error instanceof PromptLibraryError)
+                return send(response, error.status, { message: error.message })
+              throw error
+            }
+          }
           if (method === 'GET' && url.pathname === '/api/model-retry/preview') {
             const rows = activeRepository.modelFailureRows()
             return send(response, 200, {
@@ -1242,6 +1406,7 @@ export function createSingleTableServiceApp(options: {
               repository: activeRepository,
               gateway: options.gateway,
               provider: options.collectionProvider,
+              billingFetch: options.billingFetch,
               onStarted: started,
               control,
               resume: restarting,
@@ -1984,13 +2149,13 @@ export function createSingleTableServiceApp(options: {
                 })
               try {
                 const provider = createSingleTableSourceProvider({
+                  xOriginalOnly: config.runtime.collection.x_original_only,
                   tikHubToken: await credential('TIKHUB_API_KEY'),
-                  twitterApiKey: await credential('TWITTERAPI_IO_KEY'),
                   youtubeApiKey: await credential('YOUTUBE_API_KEY'),
                   fetch: options.providerFetch,
                   providerRoutes:
                     definition.sourceType === 'x'
-                      ? { x_list: [id as 'twitterapi.io' | 'tikhub-x'] }
+                      ? { x_list: [id as 'tikhub-x'] }
                       : definition.sourceType === 'youtube'
                         ? {
                             youtube_list: [
@@ -2097,8 +2262,8 @@ export function createSingleTableServiceApp(options: {
                 }
               }
               const provider = createSingleTableSourceProvider({
+                xOriginalOnly: config.runtime.collection.x_original_only,
                 tikHubToken: await credential('TIKHUB_API_KEY'),
-                twitterApiKey: await credential('TWITTERAPI_IO_KEY'),
                 youtubeApiKey: await credential('YOUTUBE_API_KEY'),
                 fetch: options.providerFetch,
                 providerRoutes: config.providers.routes,
@@ -2212,6 +2377,7 @@ export function createSingleTableServiceApp(options: {
               const translationTask = translateSingleTableContent({
                 repository: activeRepository,
                 gateway,
+                promptSnapshot: await promptLibrary.snapshot(),
                 promptsRoot:
                   options.promptsRoot ??
                   path.resolve(
@@ -2272,7 +2438,9 @@ export function createSingleTableServiceApp(options: {
               const reader = createFileSecretReader(
                 options.secretFile ?? path.join(options.dataRoot, '.env')
               )
-              const credential = async (name: string): Promise<string | undefined> =>
+              const credential = async (
+                name: string
+              ): Promise<string | undefined> =>
                 reader.get(name).catch((error: unknown) => {
                   if ((error as NodeJS.ErrnoException).code === 'ENOENT')
                     return undefined
@@ -2352,11 +2520,9 @@ export function createSingleTableServiceApp(options: {
                   config.analysis.model,
                   await ollamaProviderConfig()
                 )
-              const promptPath = path.resolve(
-                import.meta.dirname,
-                '../../../docs/prompts/single-table-content/03-英文内容意译.md'
-              )
-              const promptTemplate = await readFile(promptPath, 'utf-8')
+              const promptTemplate = (
+                await promptLibrary.read('03-英文内容意译.md')
+              ).content
               translatingTranscript.add(id)
               const transcriptTask = (async () => {
                 const prompt = renderPromptMarkdown(promptTemplate, {
@@ -2480,8 +2646,8 @@ export function createSingleTableServiceApp(options: {
                   }
                 }
                 const provider = createSingleTableSourceProvider({
+                  xOriginalOnly: config.runtime.collection.x_original_only,
                   tikHubToken: await credential('TIKHUB_API_KEY'),
-                  twitterApiKey: await credential('TWITTERAPI_IO_KEY'),
                   youtubeApiKey: await credential('YOUTUBE_API_KEY'),
                   fetch: options.providerFetch,
                   providerRoutes: config.providers.routes,
@@ -2670,6 +2836,7 @@ export function createSingleTableServiceApp(options: {
                 const completed = await processSingleTableContent({
                   repository: activeRepository,
                   gateway,
+                  promptSnapshot: await promptLibrary.snapshot(),
                   promptsRoot:
                     options.promptsRoot ??
                     path.resolve(

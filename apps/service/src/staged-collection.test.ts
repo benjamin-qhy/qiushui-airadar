@@ -434,7 +434,7 @@ it('runs a due timeline reconciliation after incremental discovery and schedules
     },
     gateway: model([]),
   })
-  expect(modes).toEqual(['search', 'timeline'])
+  expect(modes).toEqual(['timeline', 'timeline'])
   const state = (await loadSourceState(setup.configRoot)).sources.first!
   expect(Date.parse(state.next_reconcile_at!)).toBeGreaterThan(Date.now())
   expect(state.pending_window).toBeUndefined()
@@ -591,7 +591,8 @@ it('finishes an older pending reconciliation before catching up to the current r
     },
     gateway: model([]),
   })
-  expect(modes).toEqual(['timeline', 'search'])
+  // 旧待补窗口 → 追平当前窗口 → 到期对账窗口（全部使用时间线）
+  expect(modes).toEqual(['timeline', 'timeline', 'timeline'])
   expect(
     (await loadSourceState(setup.configRoot)).sources.first?.discovered_until
   ).toBe((await readCollectionRun(setup.dataRoot))?.startedAt)

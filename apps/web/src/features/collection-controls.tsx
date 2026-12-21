@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { api, post } from '@/lib/api'
+import type { RunBilling } from './run-cost-types'
 
 export interface CollectionRun {
+  billing?: RunBilling
   id?: string
   phase?: 'scanning' | 'analyzing' | 'translating' | 'finished'
   scanningEndedAt?: string

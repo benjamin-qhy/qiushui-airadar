@@ -23,6 +23,11 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { api, post, put, remove } from '@/lib/api'
 import type { ProviderItem, SourceItem } from '@/types'
+import {
+  filterSources,
+  sourceAudienceLabels,
+  sourceAudiences,
+} from './source-filters'
 
 const typeLabels: Record<string, string> = {
   x: 'X',
@@ -67,6 +72,7 @@ export function SourcesPage() {
   const [selected, setSelected] = useState<string>()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('all')
+  const [audience, setAudience] = useState('all')
   const [message, setMessage] = useState('')
   const [messageKind, setMessageKind] = useState<'info' | 'error'>('info')
   const [sourceAction, setSourceAction] = useState<
@@ -90,17 +96,10 @@ export function SourcesPage() {
     void load()
   }, [])
   const visible = useMemo(
-    () =>
-      (sources ?? []).filter(
-        (source) =>
-          (status === 'all' || source.status === status) &&
-          `${source.name} ${source.externalIdentity}`
-            .toLowerCase()
-            .includes(query.toLowerCase())
-      ),
-    [sources, status, query]
+    () => filterSources(sources ?? [], { status, audience, query }),
+    [sources, status, audience, query]
   )
-  const source = sources?.find((item) => item.id === selected)
+  const source = visible.find((item) => item.id === selected) ?? visible[0]
   function openCreate() {
     setEditingId(undefined)
     setDraft(emptySource)
@@ -228,8 +227,14 @@ export function SourcesPage() {
                 <div className='flex items-start justify-between gap-3'>
                   <div>
                     <h2 className='font-semibold'>全部信源</h2>
-                    <p className='text-xs text-muted-foreground'>
-                      已配置 {sources?.length ?? 0} 个信源
+                    <p
+                      role='status'
+                      aria-live='polite'
+                      className='text-xs text-muted-foreground'
+                    >
+                      {sources
+                        ? `已配置 ${sources.length} 个信源 · 显示 ${visible.length} 个`
+                        : '正在加载信源…'}
                     </p>
                   </div>
                   <Button
@@ -246,7 +251,8 @@ export function SourcesPage() {
                   <Input
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder='搜索信源'
+                    aria-label='搜索信源'
+                    placeholder='搜索名称、账号或标签'
                     className='pl-9'
                   />
                 </div>
@@ -260,8 +266,34 @@ export function SourcesPage() {
                   <option value='enabled'>已启用</option>
                   <option value='disabled'>已停用</option>
                 </select>
+                <select
+                  aria-label='面向人群'
+                  value={audience}
+                  onChange={(event) => setAudience(event.target.value)}
+                  className='h-9 w-full rounded-md border bg-background px-3 text-sm'
+                >
+                  <option value='all'>全部人群</option>
+                  {sourceAudienceLabels.map((label) => (
+                    <option key={label} value={label}>
+                      {label}（
+                      {
+                        filterSources(sources ?? [], {
+                          status,
+                          audience: label,
+                          query,
+                        }).length
+                      }
+                      ）
+                    </option>
+                  ))}
+                </select>
               </div>
-              <div className='max-h-[calc(100svh-20rem)] overflow-y-auto'>
+              <div className='max-h-[calc(100svh-23rem)] overflow-y-auto'>
+                {sources && visible.length === 0 && (
+                  <p className='p-4 text-sm text-muted-foreground'>
+                    没有符合条件的信源，请调整筛选或搜索。
+                  </p>
+                )}
                 {visible.map((item) => (
                   <button
                     key={item.id}
@@ -269,7 +301,7 @@ export function SourcesPage() {
                       setSelected(item.id)
                       setMessage('')
                     }}
-                    className={`w-full p-4 text-left hover:bg-foreground/[0.025] ${selected === item.id ? 'bg-foreground/[0.05]' : ''}`}
+                    className={`w-full p-4 text-left hover:bg-foreground/[0.025] ${source?.id === item.id ? 'bg-foreground/[0.05]' : ''}`}
                   >
                     <div className='flex justify-between gap-2'>
                       <span className='font-medium'>
@@ -292,6 +324,15 @@ export function SourcesPage() {
                       {typeLabels[item.type] ?? item.type} ·{' '}
                       {item.externalIdentity}
                     </p>
+                    {sourceAudiences(item).length > 0 && (
+                      <div className='mt-2 flex flex-wrap gap-1'>
+                        {sourceAudiences(item).map((label) => (
+                          <Badge key={label} variant='outline'>
+                            {label}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                   </button>
                 ))}
               </div>

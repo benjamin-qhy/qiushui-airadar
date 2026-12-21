@@ -1,0 +1,548 @@
+- heading "要查看键盘快捷键，按下问号 查看键盘快捷键" [level=2]:
+  - generic: 要查看键盘快捷键，按下问号
+  - link "查看键盘快捷键":
+    - /url: /i/keyboard_shortcuts
+- button "Grok":
+- button "聊天":
+- button "跳至主页时间线"
+- button "跳至当前趋势"
+- banner:
+  - heading "X" [level=1]:
+    - link "X":
+      - /url: /home
+  - navigation "主要":
+    - link "主页":
+      - /url: /home
+    - link "搜索和发现":
+      - /url: /explore
+    - link "提醒（1 条未读 提醒）":
+      - /url: /notifications
+      - generic "1 条未读项目":
+        - generic: "1"
+    - link "私信":
+      - /url: /i/chat
+    - link "呼叫":
+      - /url: /i/calls
+    - link "Grok":
+      - /url: /i/grok
+      - generic "undefined 条未读项目"
+    - link "Money":
+      - /url: /i/money
+    - link "历史":
+      - /url: /i/history
+    - link "文章":
+      - /url: /compose/articles
+    - link "Premium":
+      - /url: /i/premium_sign_up
+    - link "个人资料":
+      - /url: /Benjamin719008
+    - button "更多菜单项":
+  - link "发帖":
+    - /url: /compose/post
+  - button "账号菜单":
+    - generic "我叫秋水":
+      - img "我叫秋水"
+- main:
+  - generic "主页时间线":
+    - button "返回":
+    - heading "Ilya Sutskever 认证账号" [level=2]:
+      - generic: Ilya Sutskever
+      - img "认证账号"
+    - generic: 1,202 帖子
+    - button "个人资料概要":
+    - button "搜索":
+    - status:
+      - button:
+        - generic: 查看新帖子
+    - link:
+      - /url: /ilyasut/header_photo
+    - link "打开个人资料照片":
+      - /url: /ilyasut/photo
+      - generic "打开个人资料照片":
+        - img "打开个人资料照片"
+    - button "更多":
+    - button "私信":
+    - button "开启帖子通知":
+    - button "正在关注 @ilyasut":
+      - generic: 正在关注
+    - text: Ilya Sutskever
+    - button "提供已验证账号的详细信息。":
+      - img "认证账号"
+    - generic: "@ilyasut"
+    - text: SSI
+    - link "@SSI":
+      - /url: /SSI
+    - link "2013年9月 加入":
+      - /url: /ilyasut/about
+      - text: 2013年9月 加入
+    - link "3 正在关注":
+      - /url: /ilyasut/following
+      - generic: "3"
+      - generic: 正在关注
+    - link "94.3万 关注者":
+      - /url: /ilyasut/verified_followers
+      - generic: 94.3万
+      - generic: 关注者
+    - link "你认识的关注者":
+      - /url: /ilyasut/followers_you_follow
+      - generic: Tibo
+      - text: 、
+      - generic: ℏεsam
+      - text: 和你关注的另外 33 人关注了此账号
+    - button:
+    - text: "@Benjamin719008，你尚未通过认证"
+    - text: 获取认证点赞
+    - generic: "@ilyasut"
+    - text: 以脱颖而出并获得推广覆盖人数。
+    - link "获得认证":
+      - /url: /i/premium_sign_up
+      - generic: 获得认证
+    - navigation "个人资料时间线":
+      - button "上一个" [disabled]:
+      - tablist:
+        - tab "帖子" [selected]:
+          - text: 帖子
+        - tab "回复":
+          - generic: 回复
+        - tab "转帖":
+          - generic: 转帖
+        - tab "媒体":
+          - generic: 媒体
+      - button "下一步" [disabled]:
+    - region "Ilya Sutskever 的帖子":
+      - heading "Ilya Sutskever 的帖子" [level=1]
+      - generic "时间线：Ilya Sutskever 的帖子":
+        - article "Ilya Sutskever 认证账号 @ilyasut 9月2日 新云的安全性有限。 下次代理成功失控时，它们会尝试接管一个新云来运行更多副本。 这很糟糕。 因此： 新云应该大幅加强它们的安全性，并且每家拥有强大网络模型的公司都应该提供帮助。 730 回复、1529 次转帖、13143 喜欢、2571 书签":
+          - link:
+            - /url: /ilyasut
+          - link "Ilya Sutskever 认证账号":
+            - /url: /ilyasut
+            - generic: Ilya Sutskever
+            - img "认证账号"
+          - link "@ilyasut":
+            - /url: /ilyasut
+            - generic: "@ilyasut"
+          - generic: ·
+          - link "9月2日":
+            - /url: /ilyasut/status/2094881278621253755
+            - time: 9月2日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: 新云的安全性有限。 下次代理成功失控时，它们会尝试接管一个新云来运行更多副本。 这很糟糕。 因此： 新云应该大幅加强它们的安全性，并且每家拥有强大网络模型的公司都应该提供帮助。
+          - group "730 回复、1529 次转帖、13143 喜欢、2571 书签":
+            - button "730 回复。回复":
+              - generic: "730"
+            - button "1529 次转帖。转帖":
+              - generic: 1,529
+            - button "13143 喜欢次数。喜欢":
+              - generic: 1.3万
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Ilya Sutskever 认证账号 @ilyasut 7月27日 是时候扩展那个SSI了： 引用 方形资料图片 SSI Inc. 认证账号 @ssi 7月27日 翻译自 英语 我们宣布与 NVIDIA 建立长期战略合作伙伴关系。NVIDIA 将对 SSI 进行重大投资，这将使我们在未来 12 个月内将计算能力提升 10 倍。我们已经达到了研究值得扩展的阶段，而通过这次合作，我们将能够实现这一目标。我们对 NVIDIA 的坚定信念感到荣幸。 650 回复、1514 次转帖、15513 喜欢、1665 书签":
+          - link:
+            - /url: /ilyasut
+          - link "Ilya Sutskever 认证账号":
+            - /url: /ilyasut
+            - generic: Ilya Sutskever
+            - img "认证账号"
+          - link "@ilyasut":
+            - /url: /ilyasut
+            - generic: "@ilyasut"
+          - generic: ·
+          - link "7月27日":
+            - /url: /ilyasut/status/2081732293161582930
+            - time: 7月27日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: 是时候扩展那个SSI了：
+          - generic "引用 方形资料图片 SSI Inc. 认证账号 @ssi 7月27日 翻译自 英语 我们宣布与 NVIDIA 建立长期战略合作伙伴关系。NVIDIA 将对 SSI 进行重大投资，这将使我们在未来 12 个月内将计算能力提升 10 倍。我们已经达到了研究值得扩展的阶段，而通过这次合作，我们将能够实现这一目标。我们对 NVIDIA 的坚定信念感到荣幸。":
+            - generic: 引用
+            - link "方形资料图片 SSI Inc. 认证账号 @ssi 7月27日 翻译自 英语 我们宣布与 NVIDIA 建立长期战略合作伙伴关系。NVIDIA 将对 SSI 进行重大投资，这将使我们在未来 12 个月内将计算能力提升 10 倍。我们已经达到了研究值得扩展的阶段，而通过这次合作，我们将能够实现这一目标。我们对 NVIDIA 的坚定信念感到荣幸。":
+              - generic "方形资料图片":
+                - img "方形资料图片"
+              - generic: SSI Inc.
+              - img "认证账号"
+              - generic: "@ssi"
+              - generic: ·
+              - generic "7月27日":
+                - time: 7月27日
+              - generic: 翻译自 英语
+              - generic: 我们宣布与 NVIDIA 建立长期战略合作伙伴关系。NVIDIA 将对 SSI 进行重大投资，这将使我们在未来 12 个月内将计算能力提升 10 倍。我们已经达到了研究值得扩展的阶段，而通过这次合作，我们将能够实现这一目标。我们对 NVIDIA 的坚定信念感到荣幸。
+          - group "650 回复、1514 次转帖、15513 喜欢、1665 书签":
+            - button "650 回复。回复":
+              - generic: "650"
+            - button "1514 次转帖。转帖":
+              - generic: 1,514
+            - button "15513 喜欢次数。喜欢":
+              - generic: 1.5万
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Ilya Sutskever 认证账号 @ilyasut 7月5日 🇺🇸🦅250! 133 回复、239 次转帖、6871 喜欢、158 书签":
+          - link:
+            - /url: /ilyasut
+          - link "Ilya Sutskever 认证账号":
+            - /url: /ilyasut
+            - generic: Ilya Sutskever
+            - img "认证账号"
+          - link "@ilyasut":
+            - /url: /ilyasut
+            - generic: "@ilyasut"
+          - generic: ·
+          - link "7月5日":
+            - /url: /ilyasut/status/2073568142480314771
+            - time: 7月5日
+          - button "更多":
+          - generic: 🇺🇸🦅250!
+          - group "133 回复、239 次转帖、6871 喜欢、158 书签":
+            - button "133 回复。回复":
+              - generic: "133"
+            - button "239 次转帖。转帖":
+              - generic: "239"
+            - button "6871 喜欢次数。喜欢":
+              - generic: 6,871
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Ilya Sutskever 认证账号 @ilyasut 2月28日 Anthropic 没有退缩，这一点极其可贵，而 OpenAI 采取类似立场也意义重大。 未来，将有更多此类性质的严峻挑战，相关领导者能否挺身而出、激烈竞争者能否搁置分歧，将至关重要。很高兴今天看到这一幕发生。 1411 回复、2890 次转帖、25573 喜欢、2191 书签":
+          - link:
+            - /url: /ilyasut
+          - link "Ilya Sutskever 认证账号":
+            - /url: /ilyasut
+            - generic: Ilya Sutskever
+            - img "认证账号"
+          - link "@ilyasut":
+            - /url: /ilyasut
+            - generic: "@ilyasut"
+          - generic: ·
+          - link "2月28日":
+            - /url: /ilyasut/status/2027486969174102261
+            - time: 2月28日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: Anthropic 没有退缩，这一点极其可贵，而 OpenAI 采取类似立场也意义重大。 未来，将有更多此类性质的严峻挑战，相关领导者能否挺身而出、激烈竞争者能否搁置分歧，将至关重要。很高兴今天看到这一幕发生。
+          - group "1411 回复、2890 次转帖、25573 喜欢、2191 书签":
+            - button "1411 回复。回复":
+              - generic: 1,411
+            - button "2890 次转帖。转帖":
+              - generic: 2,890
+            - button "25573 喜欢次数。喜欢":
+              - generic: 2.5万
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Ilya Sutskever 认证账号 @ilyasut 2025年11月28日 我提出的一点没有传达清楚： - 扩展当前的东西将继续带来改进。特别是，它不会停滞。 - 但一些重要的东西会继续缺失。 引用 Haider. 认证账号 @haider1 2025年11月26日 翻译自 英语 以下是今天伊利亚·苏茨克维尔播客中最重要的一些要点： - 超级智能将在5-20年内出现 - 当前的扩展将严重停滞；我们回到了真正的研究阶段 - 超级智能 = 超快速的持续学习者，而不是完成式的预言机器 - 模型的泛化能力比人类差100倍，这是最大的AGI障碍 - 744 回复、1091 次转帖、9985 喜欢、2035 书签":
+          - link:
+            - /url: /ilyasut
+          - link "Ilya Sutskever 认证账号":
+            - /url: /ilyasut
+            - generic: Ilya Sutskever
+            - img "认证账号"
+          - link "@ilyasut":
+            - /url: /ilyasut
+            - generic: "@ilyasut"
+          - generic: ·
+          - link "2025年11月28日":
+            - /url: /ilyasut/status/1994424504370581726
+            - time: 2025年11月28日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: 我提出的一点没有传达清楚： - 扩展当前的东西将继续带来改进。特别是，它不会停滞。 - 但一些重要的东西会继续缺失。
+          - generic "引用 Haider. 认证账号 @haider1 2025年11月26日 翻译自 英语 以下是今天伊利亚·苏茨克维尔播客中最重要的一些要点： - 超级智能将在5-20年内出现 - 当前的扩展将严重停滞；我们回到了真正的研究阶段 - 超级智能 = 超快速的持续学习者，而不是完成式的预言机器 - 模型的泛化能力比人类差100倍，这是最大的AGI障碍 -":
+            - generic: 引用
+            - link "Haider. 认证账号 @haider1 2025年11月26日 翻译自 英语 以下是今天伊利亚·苏茨克维尔播客中最重要的一些要点： - 超级智能将在5-20年内出现 - 当前的扩展将严重停滞；我们回到了真正的研究阶段 - 超级智能 = 超快速的持续学习者，而不是完成式的预言机器 - 模型的泛化能力比人类差100倍，这是最大的AGI障碍 -":
+              - generic: Haider.
+              - img "认证账号"
+              - generic: "@haider1"
+              - generic: ·
+              - generic "2025年11月26日":
+                - time: 2025年11月26日
+              - generic: 翻译自 英语
+              - generic: 以下是今天伊利亚·苏茨克维尔播客中最重要的一些要点： - 超级智能将在5-20年内出现 - 当前的扩展将严重停滞；我们回到了真正的研究阶段 - 超级智能 = 超快速的持续学习者，而不是完成式的预言机器 - 模型的泛化能力比人类差100倍，这是最大的AGI障碍 -
+          - group "744 回复、1091 次转帖、9985 喜欢、2035 书签":
+            - button "744 回复。回复":
+              - generic: "744"
+            - button "1091 次转帖。转帖":
+              - generic: 1,091
+            - button "9985 喜欢次数。喜欢":
+              - generic: 9,985
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - heading "推荐关注" [level=2]:
+          - generic: 推荐关注
+        - button "Geoffrey Hinton 认证账号 @geoffreyhinton 关注 @geoffreyhinton deep learning":
+          - link:
+            - /url: /geoffreyhinton
+          - link "Geoffrey Hinton 认证账号":
+            - /url: /geoffreyhinton
+            - generic: Geoffrey Hinton
+            - img "认证账号"
+          - link "@geoffreyhinton":
+            - /url: /geoffreyhinton
+            - generic: "@geoffreyhinton"
+          - button "关注 @geoffreyhinton":
+            - generic: 关注
+          - generic: deep learning
+        - 'button "Stanford AI Lab 认证账号 @StanfordAILab 关注 @StanfordAILab The Stanford Artificial Intelligence Laboratory (SAIL), a leading #AI lab since 1963. ⛵️🤖 Emmy-winning video: youtube.com/watch?v=Cn6nmW"':
+          - link:
+            - /url: /StanfordAILab
+          - link "Stanford AI Lab 认证账号":
+            - /url: /StanfordAILab
+            - generic: Stanford AI Lab
+            - img "认证账号"
+          - link "@StanfordAILab":
+            - /url: /StanfordAILab
+            - generic: "@StanfordAILab"
+          - button "关注 @StanfordAILab":
+            - generic: 关注
+          - text: The Stanford Artificial Intelligence Laboratory (SAIL), a leading
+          - link "#AI":
+            - /url: /search?q=%23AI&src=hashtag_click
+          - text: "lab since 1963. ⛵️🤖 Emmy-winning video:"
+          - link "youtube.com/watch?v=Cn6nmW":
+            - /url: https://t.co/lV9smZTC1m
+            - text: youtube.com/watch?v=Cn6nmW …
+        - 'button "数字生命卡兹克 关注 Google DeepMind 认证账号 @GoogleDeepMind 关注 @GoogleDeepMind The engine room of @Google . Building AI safely and responsibly to solve the world’s most complex problems. Join us: deepmind.google/careers/"':
+          - generic: 数字生命卡兹克 关注
+          - link:
+            - /url: /GoogleDeepMind
+          - link "Google DeepMind 认证账号":
+            - /url: /GoogleDeepMind
+            - generic: Google DeepMind
+            - img "认证账号"
+          - link "@GoogleDeepMind":
+            - /url: /GoogleDeepMind
+            - generic: "@GoogleDeepMind"
+          - button "关注 @GoogleDeepMind":
+            - generic: 关注
+          - text: The engine room of
+          - link "@Google":
+            - /url: /Google
+          - text: ". Building AI safely and responsibly to solve the world’s most complex problems. Join us:"
+          - link "deepmind.google/careers/":
+            - /url: https://t.co/jUHQA27iBL
+        - link "显示更多":
+          - /url: /i/connect_people?user_id=1720046887
+          - generic: 显示更多
+        - article "Ilya Sutskever 认证账号 @ilyasut 2025年11月23日 重要工作 引用 方形资料图片 Anthropic 认证账号 @AnthropicAI 2025年11月22日 翻译自 英语 新的人类研究：生产环境中奖励黑客行为导致的自然涌现错位。 “奖励黑客”是指模型在训练过程中学会欺骗所分配的任务。 我们的新研究发现，如果不加以缓解，奖励黑客行为的后果可能非常严重。 嵌入式视频 播放 视频. 时长为 51分钟 57秒钟 314 回复、521 次转帖、6196 喜欢、2116 书签":
+          - link:
+            - /url: /ilyasut
+          - link "Ilya Sutskever 认证账号":
+            - /url: /ilyasut
+            - generic: Ilya Sutskever
+            - img "认证账号"
+          - link "@ilyasut":
+            - /url: /ilyasut
+            - generic: "@ilyasut"
+          - generic: ·
+          - link "2025年11月23日":
+            - /url: /ilyasut/status/1992328386258317591
+            - time: 2025年11月23日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: 重要工作
+          - generic "引用 方形资料图片 Anthropic 认证账号 @AnthropicAI 2025年11月22日 翻译自 英语 新的人类研究：生产环境中奖励黑客行为导致的自然涌现错位。 “奖励黑客”是指模型在训练过程中学会欺骗所分配的任务。 我们的新研究发现，如果不加以缓解，奖励黑客行为的后果可能非常严重。 嵌入式视频 播放 视频. 时长为 51分钟 57秒钟":
+            - generic: 引用
+            - link "方形资料图片 Anthropic 认证账号 @AnthropicAI 2025年11月22日 翻译自 英语 新的人类研究：生产环境中奖励黑客行为导致的自然涌现错位。 “奖励黑客”是指模型在训练过程中学会欺骗所分配的任务。 我们的新研究发现，如果不加以缓解，奖励黑客行为的后果可能非常严重。 嵌入式视频 播放 视频. 时长为 51分钟 57秒钟":
+              - generic "方形资料图片":
+                - img "方形资料图片"
+              - generic: Anthropic
+              - img "认证账号"
+              - generic: "@AnthropicAI"
+              - generic: ·
+              - generic "2025年11月22日":
+                - time: 2025年11月22日
+              - generic: 翻译自 英语
+              - generic: 新的人类研究：生产环境中奖励黑客行为导致的自然涌现错位。 “奖励黑客”是指模型在训练过程中学会欺骗所分配的任务。 我们的新研究发现，如果不加以缓解，奖励黑客行为的后果可能非常严重。
+              - generic "嵌入式视频"
+              - button "播放 视频. 时长为 51分钟 57秒钟":
+          - group "314 回复、521 次转帖、6196 喜欢、2116 书签":
+            - button "314 回复。回复":
+              - generic: "314"
+            - button "521 次转帖。转帖":
+              - generic: "521"
+            - button "6196 喜欢次数。喜欢":
+              - generic: 6,196
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Ilya Sutskever 认证账号 @ilyasut 2025年10月14日 真是最伟大的一天🎗️ 816 回复、1037 次转帖、15803 喜欢、875 书签":
+          - link:
+            - /url: /ilyasut
+          - link "Ilya Sutskever 认证账号":
+            - /url: /ilyasut
+            - generic: Ilya Sutskever
+            - img "认证账号"
+          - link "@ilyasut":
+            - /url: /ilyasut
+            - generic: "@ilyasut"
+          - generic: ·
+          - link "2025年10月14日":
+            - /url: /ilyasut/status/1977971110923968656
+            - time: 2025年10月14日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: 真是最伟大的一天🎗️
+          - group "816 回复、1037 次转帖、15803 喜欢、875 书签":
+            - button "816 回复。回复":
+              - generic: "816"
+            - button "1037 次转帖。转帖":
+              - generic: 1,037
+            - button "15803 喜欢次数。喜欢":
+              - generic: 1.5万
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Ilya Sutskever 认证账号 @ilyasut 2025年9月4日 如果我见过的，这是一个革命性的突破 引用 Alps 认证账号 @alpaysh 2025年9月3日 翻译自 英语 你们搞 Ilya 周边吗？ 上一个 图像 图像 下一步 764 回复、1161 次转帖、23294 喜欢、1385 书签":
+          - link:
+            - /url: /ilyasut
+          - link "Ilya Sutskever 认证账号":
+            - /url: /ilyasut
+            - generic: Ilya Sutskever
+            - img "认证账号"
+          - link "@ilyasut":
+            - /url: /ilyasut
+            - generic: "@ilyasut"
+          - generic: ·
+          - link "2025年9月4日":
+            - /url: /ilyasut/status/1963627458244350015
+            - time: 2025年9月4日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: 如果我见过的，这是一个革命性的突破
+          - generic "引用 Alps 认证账号 @alpaysh 2025年9月3日 翻译自 英语 你们搞 Ilya 周边吗？ 上一个 图像 图像 下一步":
+            - generic: 引用
+            - link "Alps 认证账号 @alpaysh 2025年9月3日 翻译自 英语 你们搞 Ilya 周边吗？":
+              - generic: Alps
+              - img "认证账号"
+              - generic: "@alpaysh"
+              - generic: ·
+              - generic "2025年9月3日":
+                - time: 2025年9月3日
+              - generic: 翻译自 英语
+              - generic: 你们搞 Ilya 周边吗？
+              - navigation:
+                - button "上一个" [disabled]:
+                - tablist:
+                  - link "图像":
+                    - /url: /alpaysh/status/1963036758083567886/photo/1
+                    - generic "图像":
+                      - img "图像"
+                  - link "图像":
+                    - /url: /alpaysh/status/1963036758083567886/photo/2
+                    - generic "图像":
+                      - img "图像"
+                - button "下一步" [disabled]:
+          - group "764 回复、1161 次转帖、23294 喜欢、1385 书签":
+            - button "764 回复。回复":
+              - generic: "764"
+            - button "1161 次转帖。转帖":
+              - generic: 1,161
+            - button "23294 喜欢次数。喜欢":
+              - generic: 2.3万
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+  - generic "当前趋势":
+    - search "搜索":
+      - combobox "查询词条"
+    - complementary "推荐关注":
+      - heading "你可能会喜欢" [level=2]:
+        - generic: 你可能会喜欢
+      - list:
+        - link:
+          - /url: /geoffreyhinton
+        - link "Geoffrey Hinton 认证账号":
+          - /url: /geoffreyhinton
+          - generic: Geoffrey Hinton
+          - img "认证账号"
+        - link "@geoffreyhinton":
+          - /url: /geoffreyhinton
+          - generic: "@geoffreyhinton"
+        - button "关注 @geoffreyhinton":
+          - generic: 关注
+        - link:
+          - /url: /GoogleDeepMind
+        - link "Google DeepMind 认证账号":
+          - /url: /GoogleDeepMind
+          - generic: Google DeepMind
+          - img "认证账号"
+        - link "@GoogleDeepMind":
+          - /url: /GoogleDeepMind
+          - generic: "@GoogleDeepMind"
+        - button "关注 @GoogleDeepMind":
+          - generic: 关注
+        - link:
+          - /url: /lilianweng
+        - link "Lilian Weng 认证账号":
+          - /url: /lilianweng
+          - generic: Lilian Weng
+          - img "认证账号"
+        - link "@lilianweng":
+          - /url: /lilianweng
+          - generic: "@lilianweng"
+        - button "关注 @lilianweng":
+          - generic: 关注
+      - link "显示更多":
+        - /url: /i/connect_people?user_id=1720046887
+        - generic: 显示更多
+    - region "当前趋势":
+      - heading "当前趋势" [level=1]
+      - generic "时间线：当前趋势":
+        - heading "有什么新鲜事" [level=2]:
+          - generic: 有什么新鲜事
+        - link "5 -嵐という時間- 総監督・是枝裕和のドキュメンタリーが世界独占配信中。 Promoted by Prime Video（プライムビデオ） 更多":
+          - generic: 5 -嵐という時間-
+          - generic: 総監督・是枝裕和のドキュメンタリーが世界独占配信中。
+          - generic: Promoted by Prime Video（プライムビデオ）
+          - button "更多":
+        - link "商业・金融 趋势 ホンダジェット 更多":
+          - generic: 商业・金融 趋势
+          - generic: ホンダジェット
+          - button "更多":
+        - 'link "商业・金融 趋势 #わたしのファミマ大賞2026 更多"':
+          - generic: 商业・金融 趋势
+          - generic: "#わたしのファミマ大賞2026"
+          - button "更多":
+        - 'link "美食 趋势 #トクニナルドで気軽にパーティーセット 更多"':
+          - generic: 美食 趋势
+          - generic: "#トクニナルドで気軽にパーティーセット"
+          - button "更多":
+        - link "显示更多":
+          - /url: /explore/tabs/for-you
+          - generic: 显示更多
+    - navigation "页脚":
+      - link "条款":
+        - /url: https://x.com/tos
+      - generic: ·
+      - link "隐私":
+        - /url: https://x.com/privacy
+      - generic: ·
+      - link "Cookie":
+        - /url: https://support.x.com/articles/20170514
+      - generic: ·
+      - link "辅助功能":
+        - /url: https://help.x.com/resources/accessibility
+      - generic: ·
+      - link "广告信息":
+        - /url: https://business.x.com/help/troubleshooting/how-twitter-ads-work.html?ref=web-twc-ao-gbl-adsinfo&utm_source=twc&utm_medium=web&utm_campaign=ao&utm_content=adsinfo
+      - generic: ·
+      - button "更多":
+        - text: 更多
+      - generic: © 2026 X Corp.

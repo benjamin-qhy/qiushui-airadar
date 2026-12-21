@@ -1,5 +1,11 @@
 import path from 'node:path'
-import { appendFile, readFile } from 'node:fs/promises'
+import {
+  appendFile,
+  readFile,
+  mkdir,
+  writeFile,
+  rename,
+} from 'node:fs/promises'
 
 import {
   createFileSecretReader,
@@ -10,12 +16,32 @@ import {
 import {
   createFileModelCredentialStore,
   createSingleTableModelGateway,
+  createPromptLibrary,
+  type PromptSnapshot,
 } from '@qiushui-airadar/pipeline'
 import { SingleTableRepository } from '@qiushui-airadar/runtime'
 import { createSingleTableSourceProvider } from './single-table-provider.js'
 import { transcribeXVideo } from './x-video-transcriber.js'
 import { addCollectionRunEvent, beginCollectionRun } from './collection-run.js'
 import { collectInStages } from './staged-collection.js'
+import {
+  addCost,
+  newRunBilling,
+  platformCost,
+  queryFx,
+  readBilling,
+  rebuildBilling,
+  recordCost,
+  saveBilling,
+  trackedModelGateway,
+  type CostEntry,
+} from './run-billing.js'
+import {
+  createBalanceReader,
+  plannedBillingProviders,
+  activeBalanceRefreshes,
+} from './platform-balances.js'
+import { loadTikHubPrices } from './tikhub-pricing.js'
 
 export interface CollectionControl {
   modelFailureMessage?: string
@@ -84,8 +110,10 @@ export async function collectSingleTable(options: {
   onStarted?: () => void
   control?: CollectionControl
   resume?: boolean
+  billingFetch?: typeof fetch
 }) {
   const tracker = await beginCollectionRun(options.dataRoot, options.resume)
+  const billingLifecycle: { finish?: () => Promise<void> } = {}
   try {
     options.control?.bind(async (paused) => {
       tracker.run.status = paused ? 'paused' : 'running'
@@ -102,7 +130,7 @@ export async function collectSingleTable(options: {
     })
     await tracker.save()
     options.onStarted?.()
-    const results = await executeCollection(options, tracker)
+    const results = await executeCollection(options, tracker, billingLifecycle)
     tracker.run.status = 'completed'
     tracker.run.endedAt = new Date().toISOString()
     const pending = tracker.run.sources.filter(
@@ -142,15 +170,44 @@ export async function collectSingleTable(options: {
     await tracker.save()
     throw error
   } finally {
-    await tracker.release()
+    try {
+      await billingLifecycle.finish?.()
+      await tracker.save()
+    } finally {
+      await tracker.release()
+    }
   }
 }
 
 async function executeCollection(
   options: Parameters<typeof collectSingleTable>[0],
-  tracker: Awaited<ReturnType<typeof beginCollectionRun>>
+  tracker: Awaited<ReturnType<typeof beginCollectionRun>>,
+  billingLifecycle: { finish?: () => Promise<void> }
 ) {
   const dataRoot = options.dataRoot
+  const snapshotDirectory = path.join(
+    dataRoot,
+    'collection-work',
+    tracker.run.id
+  )
+  const snapshotFile = path.join(snapshotDirectory, 'prompt-snapshot.json')
+  let promptSnapshot: PromptSnapshot
+  try {
+    promptSnapshot = JSON.parse(
+      await readFile(snapshotFile, 'utf8')
+    ) as PromptSnapshot
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+    promptSnapshot = await createPromptLibrary(
+      options.promptsRoot,
+      dataRoot
+    ).snapshot()
+    await mkdir(snapshotDirectory, { recursive: true })
+    await writeFile(snapshotFile + '.tmp', JSON.stringify(promptSnapshot), {
+      mode: 0o600,
+    })
+    await rename(snapshotFile + '.tmp', snapshotFile)
+  }
   const configRoot = await initializeSingleTableConfig(
     options.templateRoot,
     dataRoot
@@ -190,21 +247,126 @@ async function executeCollection(
       ? { baseUrl, modelId, modelName }
       : undefined
   }
-  const [tikHubToken, twitterApiKey, youtubeApiKey] = await Promise.all([
+  const [tikHubToken, youtubeApiKey] = await Promise.all([
     secret('TIKHUB_API_KEY'),
-    secret('TWITTERAPI_IO_KEY'),
     secret('YOUTUBE_API_KEY'),
   ])
   const credentialFile = path.join(dataRoot, 'model-auth.json')
   const credentialStore = createFileModelCredentialStore(credentialFile)
-  let baseGateway =
+  const previousBilling = options.resume
+    ? await readBilling(dataRoot, tracker.run.id)
+    : undefined
+  const billing = previousBilling
+    ? await rebuildBilling(dataRoot, tracker.run.id, previousBilling)
+    : newRunBilling(
+        tracker.run.startedAt,
+        options.resume ? 'legacy' : 'complete'
+      )
+  if (options.resume && !previousBilling)
+    billing.note = '旧轮次恢复后开始记账；此前调用及执行前余额无法完整追溯。'
+  tracker.run.billing = billing
+  let pendingBilling = Promise.resolve()
+  const saveCost = (entry: CostEntry) => {
+    const next = pendingBilling.then(async () => {
+      await recordCost(dataRoot, tracker.run.id, entry)
+      addCost(billing, entry)
+      await saveBilling(dataRoot, tracker.run.id, billing)
+      await tracker.save()
+    })
+    pendingBilling = next
+    return next
+  }
+  const balances = createBalanceReader({
+    dataRoot,
+    secretFile: options.secretFile,
+    fetcher: options.billingFetch,
+    onRequest: saveCost,
+    prices: () => billing.platformPrices,
+  })
+  const billingKey = path.join(dataRoot, tracker.run.id)
+  activeBalanceRefreshes.set(billingKey, balances)
+  billing.plannedProviders = [
+    ...new Set([
+      ...billing.plannedProviders,
+      ...plannedBillingProviders(
+        config,
+        config.sources.sources
+          .filter(
+            (s) => sourceState.sources[s.id]?.enabled_override ?? s.enabled
+          )
+          .map((s) => s.platform)
+      ),
+    ]),
+  ]
+  billingLifecycle.finish = async () => {
+    try {
+      await pendingBilling
+      billing.after = await balances([
+        ...new Set([
+          ...billing.plannedProviders,
+          ...billing.groups
+            .map((g) => g.provider)
+            .filter((p) => p !== 'native-http'),
+        ]),
+      ])
+      await pendingBilling
+      await saveBilling(dataRoot, tracker.run.id, billing)
+    } finally {
+      activeBalanceRefreshes.delete(billingKey)
+    }
+  }
+  if (!billing.fx)
+    billing.fx =
+      options.gateway && !options.billingFetch
+        ? {
+            fetchedAt: new Date().toISOString(),
+            source: '测试网关',
+            status: 'unavailable',
+            note: '测试网关不查询外部汇率。',
+          }
+        : await queryFx(dataRoot, options.billingFetch)
+  if (!billing.before.length && !options.resume) {
+    if (billing.plannedProviders.includes('tikhub'))
+      billing.platformPrices = await loadTikHubPrices({
+        dataRoot,
+        secretFile: options.secretFile,
+        fetcher: options.billingFetch,
+        onCost: saveCost,
+        endpoints: [
+          ...(config.sources.sources.some(
+            (s) =>
+              s.platform === 'x' &&
+              (sourceState.sources[s.id]?.enabled_override ?? s.enabled)
+          )
+            ? ['/api/v1/twitter/web/fetch_user_post_tweet']
+            : []),
+          ...(config.sources.sources.some(
+            (s) =>
+              s.platform === 'youtube' &&
+              (sourceState.sources[s.id]?.enabled_override ?? s.enabled)
+          )
+            ? [
+                '/api/v1/youtube/web_v2/get_channel_videos',
+                '/api/v1/youtube/web_v2/get_video_captions',
+                '/api/v1/youtube/web_v2/get_video_streams_v2',
+              ]
+            : []),
+        ],
+      })
+    billing.before = await balances(billing.plannedProviders)
+  }
+  await saveBilling(dataRoot, tracker.run.id, billing)
+  await tracker.save()
+  let baseGateway = trackedModelGateway(
     options.gateway ??
-    createSingleTableModelGateway(
-      credentialStore,
-      config.analysis.model.provider,
-      config.analysis.model,
-      await ollamaProviderConfig()
-    )
+      createSingleTableModelGateway(
+        credentialStore,
+        config.analysis.model.provider,
+        config.analysis.model,
+        await ollamaProviderConfig()
+      ),
+    saveCost
+  )
   let consecutiveModelFailures = 0
   const gateway: typeof baseGateway = options.control
     ? {
@@ -217,6 +379,10 @@ async function executeCollection(
               consecutiveModelFailures = 0
               return result
             } catch (error) {
+              if (
+                (error as NodeJS.ErrnoException).code === 'AUDIT_WRITE_FAILED'
+              )
+                throw error
               const message =
                 error instanceof Error ? error.message : String(error)
               const permanent =
@@ -259,11 +425,14 @@ async function executeCollection(
               await options.control!.waitUntilRunnable()
               if (!options.gateway) {
                 const latest = await loadSingleTableConfig(configRoot)
-                baseGateway = createSingleTableModelGateway(
-                  credentialStore,
-                  latest.analysis.model.provider,
-                  latest.analysis.model,
-                  await ollamaProviderConfig()
+                baseGateway = trackedModelGateway(
+                  createSingleTableModelGateway(
+                    credentialStore,
+                    latest.analysis.model.provider,
+                    latest.analysis.model,
+                    await ollamaProviderConfig()
+                  ),
+                  saveCost
                 )
               }
               consecutiveModelFailures = 0
@@ -277,16 +446,16 @@ async function executeCollection(
     options.provider ??
     createSingleTableSourceProvider({
       tikHubToken,
-      twitterApiKey,
       youtubeApiKey,
       providerRoutes: config.providers.routes,
-      userIdCacheFile: path.join(configRoot, 'local', 'x-user-ids.json'),
       maxRetries: config.runtime.collection.max_retries,
       requestsPerSecond: collectionSettings.requests_per_second,
+      xOriginalOnly: collectionSettings.x_original_only,
       xVideoTranscriber: config.analysis.transcription.auto
         ? (url) => transcribeXVideo(options.dataRoot, url)
         : undefined,
       async onRequest(metric) {
+        await saveCost(platformCost(metric, billing.platformPrices))
         const totals = (tracker.run.requests ??= {
           count: 0,
           durationMs: 0,
@@ -351,6 +520,7 @@ async function executeCollection(
         ? () => options.control!.waitUntilRunnable()
         : undefined,
       promptsRoot: options.promptsRoot,
+      promptSnapshot,
       profile: config.profile,
       profileVersion: String(config.profile.version),
       scoring: {

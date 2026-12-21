@@ -8,6 +8,7 @@ export type PageKey =
   | 'sources'
   | 'collection-settings'
   | 'models'
+  | 'prompts'
   | 'runtime'
   | 'runtime-log'
   | 'config'

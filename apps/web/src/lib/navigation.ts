@@ -12,6 +12,7 @@ export const pages: readonly PageKey[] = [
   'sources',
   'collection-settings',
   'models',
+  'prompts',
   'runtime',
   'runtime-log',
   'config',
@@ -48,6 +49,15 @@ export function useBrowserUrl() {
 export function navigate(url: string | URL, replace = false) {
   const target = new URL(String(url), window.location.href)
   if (target.href === window.location.href) return
+  if (
+    !window.dispatchEvent(
+      new CustomEvent('airadar:before-navigate', {
+        cancelable: true,
+        detail: { url: target.href, replace },
+      })
+    )
+  )
+    return
   window.history[replace ? 'replaceState' : 'pushState'](
     window.history.state,
     '',

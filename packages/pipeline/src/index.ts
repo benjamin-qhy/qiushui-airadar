@@ -22,6 +22,7 @@ import { parseHTML } from 'linkedom'
 import { z } from 'zod'
 
 export * from './single-table-flow.js'
+export * from './prompt-library.js'
 export * from './single-table-collector.js'
 export * from './document-translation.js'
 export * from './model-credential-store.js'

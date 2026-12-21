@@ -11,7 +11,6 @@ import {
   createTikHubXProvider,
   createTikHubYouTubeProvider,
   createTikHubYouTubeTranscriptProvider,
-  createTwitterApiIoProvider,
   createYouTubeDataApiProvider,
   type CaptureProviderResponse,
   ProviderDiscoveryError,
@@ -70,7 +69,6 @@ async function main(): Promise<void> {
   const repository = await RuntimeRepository.open(
     required('QIUSHUI_AIRADAR_ACCEPT_ROOT')
   )
-  const twitterApiKey = required('TWITTERAPI_IO_KEY')
   const tikHubToken = required('TIKHUB_API_KEY')
   const youtubeApiKey = required('YOUTUBE_API_KEY')
   const openAiX = source('x', 'OpenAI', 'accept-x-openai')
@@ -115,7 +113,6 @@ async function main(): Promise<void> {
 
   const openAiChannelId = 'UCXZCJLdBC09xxGZ6gcdrc6A'
   const providers: SourceAdapter[] = [
-    createTwitterApiIoProvider({ apiKey: twitterApiKey, captureResponse }),
     createTikHubXProvider({ token: tikHubToken, captureResponse }),
     createYouTubeDataApiProvider({ apiKey: youtubeApiKey, captureResponse }),
     createTikHubYouTubeProvider({
@@ -124,7 +121,7 @@ async function main(): Promise<void> {
       captureResponse,
     }),
   ]
-  const providerSources = [openAiX, openAiX, openAiYouTube, openAiYouTube]
+  const providerSources = [openAiX, openAiYouTube, openAiYouTube]
   const realBatches = []
   for (const [index, provider] of providers.entries()) {
     const providerSource = providerSources[index]
@@ -139,20 +136,20 @@ async function main(): Promise<void> {
     )
     realBatches.push(batch)
   }
-  const twitterBatch = realBatches[0]
-  assert(twitterBatch, 'Missing TwitterAPI.io acceptance batch')
-  const kinds = new Set(twitterBatch.items.map((item) => item.content.kind))
+  const xRealBatch = realBatches[0]
+  assert(xRealBatch, 'Missing TikHub X acceptance batch')
+  const kinds = new Set(xRealBatch.items.map((item) => item.content.kind))
   assert(
     kinds.has('short_post') && kinds.has('article') && kinds.has('video'),
     'Real X batch lacks short/article/video evidence'
   )
-  const firstGoogleBatch = realBatches[2]
+  const firstGoogleBatch = realBatches[1]
   assert(
     firstGoogleBatch?.nextCursor,
     'Google normal-video route has no second-page cursor'
   )
   const secondGoogleBatch = await discoverWithTransientRetry(
-    providers[2] as SourceAdapter,
+    providers[1] as SourceAdapter,
     {
       source: openAiYouTube,
       cursor: firstGoogleBatch.nextCursor,
@@ -164,17 +161,6 @@ async function main(): Promise<void> {
     'Google normal-video second page returned no items'
   )
 
-  const xRouter = createProviderRouter({
-    providers: [
-      createTwitterApiIoProvider({
-        apiKey: 'invalid-acceptance-key',
-        captureResponse,
-      }),
-      createTikHubXProvider({ token: tikHubToken, captureResponse }),
-    ],
-    audit,
-    healthStore,
-  })
   const youtubeRouter = createProviderRouter({
     providers: [
       createYouTubeDataApiProvider({
@@ -190,18 +176,17 @@ async function main(): Promise<void> {
     audit,
     healthStore,
   })
-  const xFallback = await xRouter.discover({ source: openAiX, limit: 5 })
   const youtubeFallback = await youtubeRouter.discover({
     source: openAiYouTube,
     limit: 5,
   })
   assert(
-    xFallback.items.length > 0 && youtubeFallback.items.length > 0,
+    youtubeFallback.items.length > 0,
     'Real provider fallback returned no items'
   )
 
-  const ycTwitter = createTwitterApiIoProvider({
-    apiKey: twitterApiKey,
+  const ycTwitter = createTikHubXProvider({
+    token: tikHubToken,
     captureResponse,
   })
   const ycGoogle = createYouTubeDataApiProvider({
@@ -233,13 +218,13 @@ async function main(): Promise<void> {
     repository,
     runner: {
       async discover() {
-        return twitterBatch
+        return xRealBatch
       },
     },
     source: openAiX,
     limit: 10,
   })
-  const googleBatch = realBatches[2]
+  const googleBatch = realBatches[1]
   assert(googleBatch?.items[0], 'Missing real Google YouTube video')
   await runPlatformDiscovery({
     repository,

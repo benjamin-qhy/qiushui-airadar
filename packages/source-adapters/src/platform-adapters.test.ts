@@ -4,8 +4,6 @@ import {
   ProviderDiscoveryError,
   classifyNonArticlePage,
   createProviderRouter,
-  createTwitterApiIoProvider,
-  fetchTwitterApiIoArticle,
   createTikHubXProvider,
   createTikHubYouTubeProvider,
   createTikHubYouTubeTranscriptProvider,
@@ -275,35 +273,32 @@ describe('stable platform identity', () => {
 
 describe('redacted real provider samples', () => {
   it('uses the original tweet id for an X Article found through a retweet', async () => {
-    const provider = createTwitterApiIoProvider({
-      apiKey: 'runtime-only',
-      fetch: async (url) =>
-        Response.json(
-          String(url).includes('/user/info')
-            ? { data: { id: 'author-1' } }
-            : {
-                data: {
-                  tweets: [
-                    {
-                      id: '2093022448132452398',
-                      text: 'RT: Read the article',
-                      retweeted_tweet: {
-                        id: '2093021551855812842',
-                        text: 'Read the article',
-                        entities: {
-                          urls: [
-                            {
-                              expanded_url:
-                                'https://x.com/i/article/2093011711712456704',
-                            },
-                          ],
-                        },
+    const provider = createTikHubXProvider({
+      token: 'runtime-only',
+      fetch: async () =>
+        Response.json({
+          code: 200,
+          data: {
+            tweets: [
+              {
+                id: '2093022448132452398',
+                text: 'RT: Read the article',
+                retweeted_tweet: {
+                  id: '2093021551855812842',
+                  text: 'Read the article',
+                  entities: {
+                    urls: [
+                      {
+                        expanded_url:
+                          'https://x.com/i/article/2093011711712456704',
                       },
-                    },
-                  ],
+                    ],
+                  },
                 },
-              }
-        ),
+              },
+            ],
+          },
+        }),
     })
     const batch = await provider.discover({ source: xSource, limit: 20 })
     expect(batch.items[0]).toMatchObject({
@@ -314,26 +309,23 @@ describe('redacted real provider samples', () => {
   })
 
   it('keeps the complete X post text when the preview is shorter', async () => {
-    const provider = createTwitterApiIoProvider({
-      apiKey: 'runtime-only',
-      fetch: async (url) =>
-        Response.json(
-          String(url).includes('/user/info')
-            ? { data: { id: '1', userName: 'Example' } }
-            : {
-                data: {
-                  tweets: [
-                    {
-                      id: '123',
-                      text: 'Short preview',
-                      fullText:
-                        'The complete original post is substantially longer than the preview.',
-                      url: 'https://x.com/Example/status/123',
-                    },
-                  ],
-                },
-              }
-        ),
+    const provider = createTikHubXProvider({
+      token: 'runtime-only',
+      fetch: async () =>
+        Response.json({
+          code: 200,
+          data: {
+            tweets: [
+              {
+                id: '123',
+                text: 'Short preview',
+                fullText:
+                  'The complete original post is substantially longer than the preview.',
+                url: 'https://x.com/Example/status/123',
+              },
+            ],
+          },
+        }),
     })
     const batch = await provider.discover({
       source: { ...xSource, externalIdentity: 'Example' },
@@ -344,18 +336,14 @@ describe('redacted real provider samples', () => {
     )
   })
 
-  it('maps TwitterAPI.io list metrics without per-item requests', async () => {
+  it('maps TikHub list metrics without per-item requests', async () => {
     const calls: string[] = []
-    const provider = createTwitterApiIoProvider({
-      apiKey: 'runtime-only',
+    const provider = createTikHubXProvider({
+      token: 'runtime-only',
       fetch: async (url) => {
         calls.push(String(url))
-        if (String(url).includes('/user/info')) {
-          return Response.json({
-            data: { id: '4398626122', userName: 'OpenAI' },
-          })
-        }
         return Response.json({
+          code: 200,
           data: {
             tweets: [
               {
@@ -375,7 +363,7 @@ describe('redacted real provider samples', () => {
     })
 
     const batch = await provider.discover({ source: xSource, limit: 20 })
-    expect(calls).toHaveLength(2)
+    expect(calls).toHaveLength(1)
     expect(batch.items[0]).toMatchObject({
       externalId: '1967209052908876057',
       platformIdentity: 'x:1967209052908876057',
@@ -391,61 +379,60 @@ describe('redacted real provider samples', () => {
   })
 
   it('excludes ordinary replies, merges self-reply threads, and maps retweets to the original identity', async () => {
-    const provider = createTwitterApiIoProvider({
-      apiKey: 'runtime-only',
-      fetch: async (url) =>
-        String(url).includes('/user/info')
-          ? Response.json({ data: { id: 'author-1' } })
-          : Response.json({
-              data: {
-                tweets: [
-                  {
-                    id: 'root-1',
-                    conversationId: 'root-1',
-                    text: 'part one',
-                    createdAt: '2026-09-14T07:00:00Z',
-                    author: { id: 'author-1', userName: 'author' },
-                  },
-                  {
-                    id: 'reply-self',
-                    conversationId: 'root-1',
-                    text: 'part two',
-                    createdAt: '2026-09-14T07:01:00Z',
-                    isReply: true,
-                    inReplyToUserId: 'author-1',
-                    author: { id: 'author-1', userName: 'author' },
-                  },
-                  {
-                    id: 'reply-other',
-                    conversationId: 'other',
-                    text: 'ordinary reply',
-                    isReply: true,
-                    inReplyToUserId: 'someone-else',
-                    author: { id: 'author-1', userName: 'author' },
-                  },
-                  {
-                    id: 'original-1',
-                    text: 'original text',
-                    author: { id: 'other-author' },
-                  },
-                  {
-                    id: 'retweet-evidence',
-                    text: 'RT',
-                    retweeted_tweet: {
-                      id: 'original-1',
-                      text: 'original text',
-                      author: { id: 'other-author' },
-                    },
-                  },
-                  {
-                    id: 'quote-1',
-                    text: 'quoted with comment',
-                    quoted_tweet: { id: 'quoted-original' },
-                    author: { id: 'author-1' },
-                  },
-                ],
+    const provider = createTikHubXProvider({
+      token: 'runtime-only',
+      fetch: async () =>
+        Response.json({
+          code: 200,
+          data: {
+            tweets: [
+              {
+                id: 'root-1',
+                conversationId: 'root-1',
+                text: 'part one',
+                createdAt: '2026-09-14T07:00:00Z',
+                author: { id: 'author-1', userName: 'author' },
               },
-            }),
+              {
+                id: 'reply-self',
+                conversationId: 'root-1',
+                text: 'part two',
+                createdAt: '2026-09-14T07:01:00Z',
+                isReply: true,
+                inReplyToUserId: 'author-1',
+                author: { id: 'author-1', userName: 'author' },
+              },
+              {
+                id: 'reply-other',
+                conversationId: 'other',
+                text: 'ordinary reply',
+                isReply: true,
+                inReplyToUserId: 'someone-else',
+                author: { id: 'author-1', userName: 'author' },
+              },
+              {
+                id: 'original-1',
+                text: 'original text',
+                author: { id: 'other-author' },
+              },
+              {
+                id: 'retweet-evidence',
+                text: 'RT',
+                retweeted_tweet: {
+                  id: 'original-1',
+                  text: 'original text',
+                  author: { id: 'other-author' },
+                },
+              },
+              {
+                id: 'quote-1',
+                text: 'quoted with comment',
+                quoted_tweet: { id: 'quoted-original' },
+                author: { id: 'author-1' },
+              },
+            ],
+          },
+        }),
     })
     const batch = await provider.discover({ source: xSource, limit: 20 })
     expect(batch.items.map((item) => item.platformIdentity).sort()).toEqual([
@@ -470,45 +457,43 @@ describe('redacted real provider samples', () => {
   })
 
   it('keeps X photos and the complete quoted post with its photos', async () => {
-    const provider = createTwitterApiIoProvider({
-      apiKey: 'runtime-only',
-      fetch: async (url) =>
-        String(url).includes('/user/info')
-          ? Response.json({ data: { id: 'author-1' } })
-          : Response.json({
-              data: {
-                tweets: [
-                  {
-                    id: 'quote-2',
-                    text: 'My comment',
-                    author: { userName: 'alice', name: 'Alice' },
-                    extendedEntities: {
-                      media: [
-                        {
-                          type: 'photo',
-                          media_url_https:
-                            'https://pbs.twimg.com/media/main.jpg',
-                        },
-                      ],
+    const provider = createTikHubXProvider({
+      token: 'runtime-only',
+      fetch: async () =>
+        Response.json({
+          code: 200,
+          data: {
+            tweets: [
+              {
+                id: 'quote-2',
+                text: 'My comment',
+                author: { userName: 'alice', name: 'Alice' },
+                extendedEntities: {
+                  media: [
+                    {
+                      type: 'photo',
+                      media_url_https: 'https://pbs.twimg.com/media/main.jpg',
                     },
-                    quoted_tweet: {
-                      id: 'original-2',
-                      text: 'The complete quoted text',
-                      author: { userName: 'bob', name: 'Bob' },
-                      extendedEntities: {
-                        media: [
-                          {
-                            type: 'photo',
-                            media_url_https:
-                              'https://pbs.twimg.com/media/quoted.jpg',
-                          },
-                        ],
+                  ],
+                },
+                quoted_tweet: {
+                  id: 'original-2',
+                  text: 'The complete quoted text',
+                  author: { userName: 'bob', name: 'Bob' },
+                  extendedEntities: {
+                    media: [
+                      {
+                        type: 'photo',
+                        media_url_https:
+                          'https://pbs.twimg.com/media/quoted.jpg',
                       },
-                    },
+                    ],
                   },
-                ],
+                },
               },
-            }),
+            ],
+          },
+        }),
     })
     const item = (await provider.discover({ source: xSource, limit: 20 }))
       .items[0]
@@ -525,25 +510,24 @@ describe('redacted real provider samples', () => {
   })
 
   it('keeps both X discovery records when two posts link the same YouTube video', async () => {
-    const provider = createTwitterApiIoProvider({
-      apiKey: 'runtime-only',
-      fetch: async (url) =>
-        String(url).includes('/user/info')
-          ? Response.json({ data: { id: 'author-1' } })
-          : Response.json({
-              data: {
-                tweets: ['post-1', 'post-2'].map((id) => ({
-                  id,
-                  conversationId: id,
-                  text: `YouTube discovery ${id}`,
-                  viewCount: id === 'post-1' ? 10 : 20,
-                  author: { id: 'author-1', userName: 'author' },
-                  entities: {
-                    urls: [{ expanded_url: 'https://youtu.be/dQw4w9WgXcQ' }],
-                  },
-                })),
+    const provider = createTikHubXProvider({
+      token: 'runtime-only',
+      fetch: async () =>
+        Response.json({
+          code: 200,
+          data: {
+            tweets: ['post-1', 'post-2'].map((id) => ({
+              id,
+              conversationId: id,
+              text: `YouTube discovery ${id}`,
+              viewCount: id === 'post-1' ? 10 : 20,
+              author: { id: 'author-1', userName: 'author' },
+              entities: {
+                urls: [{ expanded_url: 'https://youtu.be/dQw4w9WgXcQ' }],
               },
-            }),
+            })),
+          },
+        }),
     })
     const batch = await provider.discover({ source: xSource, limit: 20 })
     expect(batch.items).toHaveLength(1)
@@ -558,14 +542,12 @@ describe('redacted real provider samples', () => {
 
   it('keeps a self-reply thread identity stable when its parts arrive on different pages', async () => {
     let page = 0
-    const provider = createTwitterApiIoProvider({
-      apiKey: 'runtime-only',
-      fetch: async (url) => {
-        if (String(url).includes('/user/info')) {
-          return Response.json({ data: { id: 'author-1' } })
-        }
+    const provider = createTikHubXProvider({
+      token: 'runtime-only',
+      fetch: async () => {
         page += 1
         return Response.json({
+          code: 200,
           data: {
             tweets:
               page === 1
@@ -907,88 +889,6 @@ describe('redacted real provider samples', () => {
     })
     expect(calls).toHaveLength(2)
     expect(calls[1]).toContain('format=txt')
-  })
-
-  it('gets the complete X Article by its originating tweet id', async () => {
-    const calls: string[] = []
-    const article = await fetchTwitterApiIoArticle({
-      apiKey: 'runtime-only',
-      tweetId: '2093022448132452398',
-      canonicalUrl: 'https://x.com/i/article/2093011711712456704',
-      fetch: async (url, init) => {
-        calls.push(String(url))
-        expect(new Headers(init?.headers).get('X-API-Key')).toBe('runtime-only')
-        return Response.json({
-          status: 'success',
-          article: {
-            title: 'A complete long article',
-            contents: [
-              { type: 'header-one', text: 'Introduction' },
-              {
-                type: 'unstyled',
-                text: 'The complete first paragraph contains substantial original details rather than a preview. '.repeat(
-                  2
-                ),
-              },
-              {
-                type: 'unstyled',
-                text: 'The second paragraph follows in the same order and preserves the rest of the article.',
-              },
-            ],
-          },
-        })
-      },
-    })
-    expect(calls).toEqual([
-      'https://api.twitterapi.io/twitter/article?tweet_id=2093022448132452398',
-    ])
-    expect(article.title).toBe('A complete long article')
-    expect(article.body).toContain('The second paragraph follows')
-    expect(article.body).not.toContain('undefined')
-  })
-
-  it('resolves an old retweet id before retrying a missing X Article', async () => {
-    const calls: string[] = []
-    const article = await fetchTwitterApiIoArticle({
-      apiKey: 'runtime-only',
-      tweetId: '2093022448132452398',
-      canonicalUrl: 'https://x.com/i/article/2093011711712456704',
-      fetch: async (url) => {
-        calls.push(String(url))
-        if (String(url).includes('/twitter/tweets?')) {
-          return Response.json({
-            status: 'success',
-            tweets: [
-              {
-                id: '2093022448132452398',
-                retweeted_tweet: { id: '2093021551855812842' },
-              },
-            ],
-          })
-        }
-        return Response.json(
-          String(url).includes('2093021551855812842')
-            ? {
-                status: 'success',
-                article: {
-                  title: 'Recovered article',
-                  contents: [
-                    {
-                      text: 'Complete original article paragraph. '.repeat(10),
-                    },
-                  ],
-                },
-              }
-            : { status: 'failed', msg: 'article not found' }
-        )
-      },
-    })
-    expect(article.body).toContain('Complete original article')
-    expect(calls).toEqual([
-      'https://api.twitterapi.io/twitter/article?tweet_id=2093022448132452398',
-      'https://api.twitterapi.io/twitter/tweets?tweet_ids=2093022448132452398',
-      'https://api.twitterapi.io/twitter/article?tweet_id=2093021551855812842',
-    ])
   })
 })
 

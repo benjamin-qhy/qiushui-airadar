@@ -1,6 +1,6 @@
 routes:
-  x_list: [twitterapi.io, tikhub-x]
-  x_article: [twitterapi.io, native-http]
+  x_list: [tikhub-x]
+  x_article: [native-http]
   youtube_list: [youtube-data-api, tikhub-youtube]
   youtube_captions: [tikhub-youtube]
   rss_list: [native-rss]

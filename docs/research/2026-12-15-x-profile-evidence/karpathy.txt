@@ -1,0 +1,412 @@
+- heading "要查看键盘快捷键，按下问号 查看键盘快捷键" [level=2]:
+  - generic: 要查看键盘快捷键，按下问号
+  - link "查看键盘快捷键":
+    - /url: /i/keyboard_shortcuts
+- button "Grok":
+- button "聊天":
+- button "跳至主页时间线"
+- button "跳至当前趋势"
+- banner:
+  - heading "X" [level=1]:
+    - link "X":
+      - /url: /home
+  - navigation "主要":
+    - link "主页":
+      - /url: /home
+    - link "搜索和发现":
+      - /url: /explore
+    - link "提醒（1 条未读 提醒）":
+      - /url: /notifications
+      - generic "1 条未读项目":
+        - generic: "1"
+    - link "私信":
+      - /url: /i/chat
+    - link "呼叫":
+      - /url: /i/calls
+    - link "Grok":
+      - /url: /i/grok
+      - generic "undefined 条未读项目"
+    - link "Money":
+      - /url: /i/money
+    - link "历史":
+      - /url: /i/history
+    - link "文章":
+      - /url: /compose/articles
+    - link "Premium":
+      - /url: /i/premium_sign_up
+    - link "个人资料":
+      - /url: /Benjamin719008
+    - button "更多菜单项":
+  - link "发帖":
+    - /url: /compose/post
+  - button "账号菜单":
+    - generic "我叫秋水":
+      - img "我叫秋水"
+- main:
+  - generic "主页时间线":
+    - button "返回":
+    - heading "Andrej Karpathy 认证账号" [level=2]:
+      - generic: Andrej Karpathy
+      - img "认证账号"
+    - generic: 1万 帖子
+    - button "个人资料概要":
+    - button "搜索":
+    - status:
+      - button:
+        - generic: 查看新帖子
+    - link:
+      - /url: /karpathy/header_photo
+    - link "打开个人资料照片":
+      - /url: /karpathy/photo
+      - generic "打开个人资料照片":
+        - img "打开个人资料照片"
+    - button "更多":
+    - button "私信":
+    - button "开启帖子通知":
+    - button "正在关注 @karpathy":
+      - generic: 正在关注
+    - text: Andrej Karpathy
+    - button "提供已验证账号的详细信息。":
+      - img "认证账号"
+    - generic: "@karpathy"
+    - generic: Earth
+    - link "2009年4月 加入":
+      - /url: /karpathy/about
+      - text: 2009年4月 加入
+    - link "1,151 正在关注":
+      - /url: /karpathy/following
+      - generic: 1,151
+      - generic: 正在关注
+    - link "452.9万 关注者":
+      - /url: /karpathy/verified_followers
+      - generic: 452.9万
+      - generic: 关注者
+    - link "你认识的关注者":
+      - /url: /karpathy/followers_you_follow
+      - generic "方形资料图片":
+        - img "方形资料图片"
+      - generic: Flapping Airplanes
+      - text: 、
+      - generic: Nate Herk
+      - text: 和你关注的另外 59 人关注了此账号
+    - button:
+    - text: "@Benjamin719008，你尚未通过认证"
+    - text: 获取认证点赞
+    - generic: "@karpathy"
+    - text: 以脱颖而出并获得推广覆盖人数。
+    - link "获得认证":
+      - /url: /i/premium_sign_up
+      - generic: 获得认证
+    - navigation "个人资料时间线":
+      - button "上一个" [disabled]:
+      - tablist:
+        - tab "帖子" [selected]:
+          - text: 帖子
+        - tab "回复":
+          - generic: 回复
+        - tab "转帖":
+          - generic: 转帖
+        - tab "媒体":
+          - generic: 媒体
+        - tab "文章":
+          - generic: 文章
+      - button "下一步" [disabled]:
+    - region "Andrej Karpathy 的帖子":
+      - heading "Andrej Karpathy 的帖子" [level=1]
+      - generic "时间线：Andrej Karpathy 的帖子":
+        - article "Andrej Karpathy 认证账号 @karpathy 11月26日 我让 Claude 用美国的真实数据，给一张类似《文明》的游戏地图填充内容。Opus 5.5 下载并解析了大量公开数据，经过 7 个小时、编写 4.5 万行代码后……它能用了 :) - 31 嵌入式视频 0:21 1893 回复、3614 次转帖、30088 喜欢、16792 书签":
+          - link:
+            - /url: /karpathy
+          - link "Andrej Karpathy 认证账号":
+            - /url: /karpathy
+            - generic: Andrej Karpathy
+            - img "认证账号"
+          - link "@karpathy":
+            - /url: /karpathy
+            - generic: "@karpathy"
+          - generic: ·
+          - link "11月26日":
+            - /url: /karpathy/status/2125779541952246039
+            - time: 11月26日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: 我让 Claude 用美国的真实数据，给一张类似《文明》的游戏地图填充内容。Opus 5.5 下载并解析了大量公开数据，经过 7 个小时、编写 4.5 万行代码后……它能用了 :) - 31
+          - button "显示更多"
+          - generic "嵌入式视频"
+          - generic: 0:21
+          - group "1893 回复、3614 次转帖、30088 喜欢、16792 书签":
+            - button "1893 回复。回复":
+              - generic: 1,893
+            - button "3614 次转帖。转帖":
+              - generic: 3,614
+            - button "30088 喜欢次数。喜欢":
+              - generic: 3万
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Andrej Karpathy 认证账号 @karpathy 11月8日 本周早些时候，Tristan 发布了他在 YouTube 上的顶级频道： thume.ca/2026/11/01/you 这些频道看起来很棒，所以我显然必须把它改造成 TristanTube： karpathy.ai/tristan-tube/ 47K 个超级 geek 的视频 + 电视模式，适合悠闲观看。（用 Claude Code 在 3 分钟内一口气完成） 引用 Andrej Karpathy 认证账号 @karpathy 11月2日 翻译自 英语 周末黑客项目：HackerTube。我对 YouTube 的推荐感到恼火，于是让 Claude 从 20 年来 HN 的 4300 万条评论中筛选出 6,454 个持续被推荐的视频。*显著*改善了观看体验，用 Opus 5.5 大约花了 2 小时： hackertube.org - 优秀的推荐，无需任何登录（状态保存在本地浏览器会话中） - 图像 784 回复、1073 次转帖、9820 喜欢、10598 书签":
+          - link:
+            - /url: /karpathy
+          - link "Andrej Karpathy 认证账号":
+            - /url: /karpathy
+            - generic: Andrej Karpathy
+            - img "认证账号"
+          - link "@karpathy":
+            - /url: /karpathy
+            - generic: "@karpathy"
+          - generic: ·
+          - link "11月8日":
+            - /url: /karpathy/status/2119114537442189652
+            - time: 11月8日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - text: 本周早些时候，Tristan 发布了他在 YouTube 上的顶级频道：
+          - link "thume.ca/2026/11/01/you":
+            - /url: https://t.co/NZ3UCNo6cT
+            - text: thume.ca/2026/11/01/you …
+          - text: 这些频道看起来很棒，所以我显然必须把它改造成 TristanTube：
+          - link "karpathy.ai/tristan-tube/":
+            - /url: https://t.co/l0KyW1WdNH
+          - text: 47K 个超级 geek 的视频 + 电视模式，适合悠闲观看。（用 Claude Code 在 3 分钟内一口气完成）
+          - generic "引用 Andrej Karpathy 认证账号 @karpathy 11月2日 翻译自 英语 周末黑客项目：HackerTube。我对 YouTube 的推荐感到恼火，于是让 Claude 从 20 年来 HN 的 4300 万条评论中筛选出 6,454 个持续被推荐的视频。*显著*改善了观看体验，用 Opus 5.5 大约花了 2 小时： hackertube.org - 优秀的推荐，无需任何登录（状态保存在本地浏览器会话中） - 图像":
+            - generic: 引用
+            - link "Andrej Karpathy 认证账号 @karpathy 11月2日 翻译自 英语 周末黑客项目：HackerTube。我对 YouTube 的推荐感到恼火，于是让 Claude 从 20 年来 HN 的 4300 万条评论中筛选出 6,454 个持续被推荐的视频。*显著*改善了观看体验，用 Opus 5.5 大约花了 2 小时： hackertube.org - 优秀的推荐，无需任何登录（状态保存在本地浏览器会话中） - 图像":
+              - generic: Andrej Karpathy
+              - img "认证账号"
+              - generic: "@karpathy"
+              - generic: ·
+              - generic "11月2日":
+                - time: 11月2日
+              - generic: 翻译自 英语
+              - text: 周末黑客项目：HackerTube。我对 YouTube 的推荐感到恼火，于是让 Claude 从 20 年来 HN 的 4300 万条评论中筛选出 6,454 个持续被推荐的视频。*显著*改善了观看体验，用 Opus 5.5 大约花了 2 小时：
+              - generic: hackertube.org
+              - text: "- 优秀的推荐，无需任何登录（状态保存在本地浏览器会话中） -"
+              - link "图像":
+                - /url: /karpathy/status/2116957135661945283/photo/1
+                - generic "图像":
+                  - img "图像"
+          - group "784 回复、1073 次转帖、9820 喜欢、10598 书签":
+            - button "784 回复。回复":
+              - generic: "784"
+            - button "1073 次转帖。转帖":
+              - generic: 1,073
+            - button "9820 喜欢次数。喜欢":
+              - generic: 9,820
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Andrej Karpathy 认证账号 @karpathy 11月2日 周末黑客项目：HackerTube。我对 YouTube 的推荐感到恼火，于是让 Claude 从 20 年来 HN 的 4300 万条评论中筛选出 6,454 个持续被推荐的视频。*显著*改善了观看体验，用 Opus 5.5 大约花了 2 小时： hackertube.org - 优秀的推荐，无需任何登录（状态保存在本地浏览器会话中） - 图像 2459 回复、6754 次转帖、53015 喜欢、43774 书签":
+          - link:
+            - /url: /karpathy
+          - link "Andrej Karpathy 认证账号":
+            - /url: /karpathy
+            - generic: Andrej Karpathy
+            - img "认证账号"
+          - link "@karpathy":
+            - /url: /karpathy
+            - generic: "@karpathy"
+          - generic: ·
+          - link "11月2日":
+            - /url: /karpathy/status/2116957135661945283
+            - time: 11月2日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - text: 周末黑客项目：HackerTube。我对 YouTube 的推荐感到恼火，于是让 Claude 从 20 年来 HN 的 4300 万条评论中筛选出 6,454 个持续被推荐的视频。*显著*改善了观看体验，用 Opus 5.5 大约花了 2 小时：
+          - link "hackertube.org":
+            - /url: https://t.co/JIhXN7OSh1
+          - text: "- 优秀的推荐，无需任何登录（状态保存在本地浏览器会话中） -"
+          - button "显示更多"
+          - link "图像":
+            - /url: /karpathy/status/2116957135661945283/photo/1
+            - generic "图像":
+              - img "图像"
+          - group "2459 回复、6754 次转帖、53015 喜欢、43774 书签":
+            - button "2459 回复。回复":
+              - generic: 2,459
+            - button "6754 次转帖。转帖":
+              - generic: 6,754
+            - button "53015 喜欢次数。喜欢":
+              - generic: 5.3万
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Andrej Karpathy 认证账号 @karpathy 10月12日 因为对LLM能力的共同理解差距正在*扩大*，所以我把这条四月份的推文重新拣出来。情况现在不再是“两拨人各说各话”，而更像是一个尖锐的漏斗。 - 大约60亿人（占人口的约75%）几乎完全没有接触过LLM。 - 引用 Andrej Karpathy 认证账号 @karpathy 4月10日 翻译自 英语 根据我的观察，AI 能力理解上的差距正在日益扩大。 我认为第一个问题是围绕使用的新近性和层级。我觉得很多人去年某个时候试用了 ChatGPT 的免费层级，并让它过度影响了自己对 AI 的看法。这是一群人针对模型的各种怪癖、幻觉等现象发出的嘲笑反应。是的，我也看过那些病毒式传播的视频，展示 OpenAI x.com/staysaasy/stat… 2290 回复、8302 次转帖、44624 喜欢、30304 书签":
+          - link:
+            - /url: /karpathy
+          - link "Andrej Karpathy 认证账号":
+            - /url: /karpathy
+            - generic: Andrej Karpathy
+            - img "认证账号"
+          - link "@karpathy":
+            - /url: /karpathy
+            - generic: "@karpathy"
+          - generic: ·
+          - link "10月12日":
+            - /url: /karpathy/status/2109361546505966046
+            - time: 10月12日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: 因为对LLM能力的共同理解差距正在*扩大*，所以我把这条四月份的推文重新拣出来。情况现在不再是“两拨人各说各话”，而更像是一个尖锐的漏斗。 - 大约60亿人（占人口的约75%）几乎完全没有接触过LLM。 -
+          - button "显示更多"
+          - generic "引用 Andrej Karpathy 认证账号 @karpathy 4月10日 翻译自 英语 根据我的观察，AI 能力理解上的差距正在日益扩大。 我认为第一个问题是围绕使用的新近性和层级。我觉得很多人去年某个时候试用了 ChatGPT 的免费层级，并让它过度影响了自己对 AI 的看法。这是一群人针对模型的各种怪癖、幻觉等现象发出的嘲笑反应。是的，我也看过那些病毒式传播的视频，展示 OpenAI x.com/staysaasy/stat…":
+            - generic: 引用
+            - link "Andrej Karpathy 认证账号 @karpathy 4月10日 翻译自 英语 根据我的观察，AI 能力理解上的差距正在日益扩大。 我认为第一个问题是围绕使用的新近性和层级。我觉得很多人去年某个时候试用了 ChatGPT 的免费层级，并让它过度影响了自己对 AI 的看法。这是一群人针对模型的各种怪癖、幻觉等现象发出的嘲笑反应。是的，我也看过那些病毒式传播的视频，展示 OpenAI x.com/staysaasy/stat…":
+              - generic: Andrej Karpathy
+              - img "认证账号"
+              - generic: "@karpathy"
+              - generic: ·
+              - generic "4月10日":
+                - time: 4月10日
+              - generic: 翻译自 英语
+              - generic: 根据我的观察，AI 能力理解上的差距正在日益扩大。 我认为第一个问题是围绕使用的新近性和层级。我觉得很多人去年某个时候试用了 ChatGPT 的免费层级，并让它过度影响了自己对 AI 的看法。这是一群人针对模型的各种怪癖、幻觉等现象发出的嘲笑反应。是的，我也看过那些病毒式传播的视频，展示 OpenAI x.com/staysaasy/stat…
+          - group "2290 回复、8302 次转帖、44624 喜欢、30304 书签":
+            - button "2290 回复。回复":
+              - generic: 2,290
+            - button "8302 次转帖。转帖":
+              - generic: 8,302
+            - button "44624 喜欢次数。喜欢":
+              - generic: 4.4万
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+        - article "Andrej Karpathy 认证账号 @karpathy 10月2日 酷炫的评估。只需向一个 LLM 提问“陆地还是水域？”，并以文本形式提供一个纬度和经度坐标。重复询问 16,200 次，然后将结果绘制成图像。模型们知道答案。从压缩整个互联网中得来的。 引用 Celeste 🐌 认证账号 @celestepoasts 9月25日 回复 @celestepoasts 翻译自 英语 所有 Claude 模型的结果 图像 731 回复、1297 次转帖、19720 喜欢、4975 书签":
+          - link:
+            - /url: /karpathy
+          - link "Andrej Karpathy 认证账号":
+            - /url: /karpathy
+            - generic: Andrej Karpathy
+            - img "认证账号"
+          - link "@karpathy":
+            - /url: /karpathy
+            - generic: "@karpathy"
+          - generic: ·
+          - link "10月2日":
+            - /url: /karpathy/status/2105909609487872075
+            - time: 10月2日
+          - button "更多":
+          - generic: 翻译自 英语
+          - button "显示原文":
+            - generic: 显示原文
+          - generic: 酷炫的评估。只需向一个 LLM 提问“陆地还是水域？”，并以文本形式提供一个纬度和经度坐标。重复询问 16,200 次，然后将结果绘制成图像。模型们知道答案。从压缩整个互联网中得来的。
+          - generic "引用 Celeste 🐌 认证账号 @celestepoasts 9月25日 回复 @celestepoasts 翻译自 英语 所有 Claude 模型的结果 图像":
+            - generic: 引用
+            - link "Celeste 🐌 认证账号 @celestepoasts 9月25日 回复 @celestepoasts 翻译自 英语 所有 Claude 模型的结果 图像":
+              - generic: Celeste 🐌
+              - img "认证账号"
+              - generic: "@celestepoasts"
+              - generic: ·
+              - generic "9月25日":
+                - time: 9月25日
+              - text: 回复
+              - generic: "@celestepoasts"
+              - generic: 翻译自 英语
+              - generic: 所有 Claude 模型的结果
+              - link "图像":
+                - /url: /celestepoasts/status/2103232383139057950/photo/1
+                - generic "图像":
+                  - img "图像"
+          - group "731 回复、1297 次转帖、19720 喜欢、4975 书签":
+            - button "731 回复。回复":
+              - generic: "731"
+            - button "1297 次转帖。转帖":
+              - generic: 1,297
+            - button "19720 喜欢次数。喜欢":
+              - generic: 1.9万
+            - button "Grok 操作":
+            - button "书签":
+            - button "分享帖子":
+  - generic "当前趋势":
+    - search "搜索":
+      - combobox "查询词条"
+    - complementary "推荐关注":
+      - heading "你可能会喜欢" [level=2]:
+        - generic: 你可能会喜欢
+      - list:
+        - link:
+          - /url: /GoogleDeepMind
+        - link "Google DeepMind 认证账号":
+          - /url: /GoogleDeepMind
+          - generic: Google DeepMind
+          - img "认证账号"
+        - link "@GoogleDeepMind":
+          - /url: /GoogleDeepMind
+          - generic: "@GoogleDeepMind"
+        - button "关注 @GoogleDeepMind":
+          - generic: 关注
+        - link:
+          - /url: /geoffreyhinton
+        - link "Geoffrey Hinton 认证账号":
+          - /url: /geoffreyhinton
+          - generic: Geoffrey Hinton
+          - img "认证账号"
+        - link "@geoffreyhinton":
+          - /url: /geoffreyhinton
+          - generic: "@geoffreyhinton"
+        - button "关注 @geoffreyhinton":
+          - generic: 关注
+        - link:
+          - /url: /fchollet
+        - link "François Chollet 认证账号":
+          - /url: /fchollet
+          - generic: François Chollet
+          - img "认证账号"
+        - link "@fchollet":
+          - /url: /fchollet
+          - generic: "@fchollet"
+        - button "关注 @fchollet":
+          - generic: 关注
+      - link "显示更多":
+        - /url: /i/connect_people?user_id=33836629
+        - generic: 显示更多
+    - region "当前趋势":
+      - heading "当前趋势" [level=1]
+      - generic "时间线：当前趋势":
+        - heading "有什么新鲜事" [level=2]:
+          - generic: 有什么新鲜事
+        - link "5 -嵐という時間- 総監督・是枝裕和のドキュメンタリーが世界独占配信中。 Promoted by Prime Video（プライムビデオ） 更多":
+          - generic: 5 -嵐という時間-
+          - generic: 総監督・是枝裕和のドキュメンタリーが世界独占配信中。
+          - generic: Promoted by Prime Video（プライムビデオ）
+          - button "更多":
+        - link "商业・金融 趋势 ホンダジェット 更多":
+          - generic: 商业・金融 趋势
+          - generic: ホンダジェット
+          - button "更多":
+        - 'link "商业・金融 趋势 #わたしのファミマ大賞2026 更多"':
+          - generic: 商业・金融 趋势
+          - generic: "#わたしのファミマ大賞2026"
+          - button "更多":
+        - 'link "美食 趋势 #トクニナルドで気軽にパーティーセット 更多"':
+          - generic: 美食 趋势
+          - generic: "#トクニナルドで気軽にパーティーセット"
+          - button "更多":
+        - link "显示更多":
+          - /url: /explore/tabs/for-you
+          - generic: 显示更多
+    - navigation "页脚":
+      - link "条款":
+        - /url: https://x.com/tos
+      - generic: ·
+      - link "隐私":
+        - /url: https://x.com/privacy
+      - generic: ·
+      - link "Cookie":
+        - /url: https://support.x.com/articles/20170514
+      - generic: ·
+      - link "辅助功能":
+        - /url: https://help.x.com/resources/accessibility
+      - generic: ·
+      - link "广告信息":
+        - /url: https://business.x.com/help/troubleshooting/how-twitter-ads-work.html?ref=web-twc-ao-gbl-adsinfo&utm_source=twc&utm_medium=web&utm_campaign=ao&utm_content=adsinfo
+      - generic: ·
+      - button "更多":
+        - text: 更多
+      - generic: © 2026 X Corp.

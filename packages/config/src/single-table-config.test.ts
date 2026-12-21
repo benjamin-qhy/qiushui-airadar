@@ -153,7 +153,7 @@ it('validates editable YAML before replacing the saved file', async () => {
   ).toBe(3)
   expect(
     (await loadSingleTableConfig(configRoot)).providers.routes.x_list
-  ).toEqual(['twitterapi.io', 'tikhub-x'])
+  ).toEqual(['tikhub-x'])
 })
 
 it('loads all YAML configuration and preserves source order', async () => {
@@ -170,8 +170,8 @@ it('loads all YAML configuration and preserves source order', async () => {
   expect(config.runtime.collection.mode).toBe('incremental')
   expect(config.runtime.collection.processing_concurrency).toBe(3)
   expect(config.providers.routes).toEqual({
-    x_list: ['twitterapi.io', 'tikhub-x'],
-    x_article: ['twitterapi.io', 'native-http'],
+    x_list: ['tikhub-x'],
+    x_article: ['native-http'],
     youtube_list: ['youtube-data-api', 'tikhub-youtube'],
     youtube_captions: ['tikhub-youtube'],
     rss_list: ['native-rss'],
@@ -221,8 +221,8 @@ it('normalizes legacy preferred providers into ordered capability routes', () =>
     })
   ).toEqual({
     routes: {
-      x_list: ['tikhub-x', 'twitterapi.io'],
-      x_article: ['twitterapi.io', 'native-http'],
+      x_list: ['tikhub-x'],
+      x_article: ['native-http'],
       youtube_list: ['tikhub-youtube', 'youtube-data-api'],
       youtube_captions: ['tikhub-youtube'],
       rss_list: ['native-rss'],

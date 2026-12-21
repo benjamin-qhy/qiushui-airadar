@@ -106,7 +106,7 @@ describe('deterministic runtime repository', () => {
     let repository = await RuntimeRepository.open(root)
     await repository.saveProviderAttempt({
       id: 'attempt-1',
-      providerId: 'twitterapi.io',
+      providerId: 'tikhub-x',
       sourceId: 'x-openai',
       startedAt: '2026-09-14T08:00:00.000Z',
       finishedAt: '2026-09-14T08:00:01.000Z',
@@ -129,7 +129,7 @@ describe('deterministic runtime repository', () => {
       saves: null,
     })
     await repository.saveProviderHealth({
-      providerId: 'twitterapi.io',
+      providerId: 'tikhub-x',
       state: 'manual-recovery',
       errorClass: 'credential',
     })
@@ -142,7 +142,7 @@ describe('deterministic runtime repository', () => {
     expect(
       repository.listInteractionSnapshots('youtube:dQw4w9WgXcQ')
     ).toMatchObject([{ id: 'snapshot-1', views: 100, shares: null }])
-    expect(repository.getProviderHealth('twitterapi.io')).toMatchObject({
+    expect(repository.getProviderHealth('tikhub-x')).toMatchObject({
       state: 'manual-recovery',
       errorClass: 'credential',
     })

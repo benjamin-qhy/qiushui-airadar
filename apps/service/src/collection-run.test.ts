@@ -48,7 +48,7 @@ it('starts asynchronously via HTTP, prevents duplicate starts and reports final 
   const service = createSingleTableServiceApp({
     dataRoot: root,
     configRoot,
-    promptsRoot: 'unused',
+    promptsRoot: path.resolve('docs/prompts/single-table-content'),
     gateway: {
       complete: async () => {
         throw new Error('unexpected model call')
@@ -119,7 +119,7 @@ it('pauses at a safe checkpoint and resumes the same collection', async () => {
   const service = createSingleTableServiceApp({
     dataRoot: root,
     configRoot,
-    promptsRoot: 'unused',
+    promptsRoot: path.resolve('docs/prompts/single-table-content'),
     gateway: {
       complete: async () => {
         throw new Error('unexpected model call')
@@ -211,7 +211,7 @@ it('continues an interrupted collection with its original run id', async () => {
   const service = createSingleTableServiceApp({
     dataRoot: root,
     configRoot,
-    promptsRoot: 'unused',
+    promptsRoot: path.resolve('docs/prompts/single-table-content'),
     gateway: {
       complete: async () => {
         throw new Error('unexpected model call')
@@ -329,7 +329,7 @@ it('tracks real collector source completion and failures without stopping remain
     await collectSingleTable({
       dataRoot: root,
       templateRoot: config,
-      promptsRoot: '',
+      promptsRoot: path.resolve('docs/prompts/single-table-content'),
       gateway: {
         complete: async () => {
           throw new Error('unexpected model call')

@@ -27,7 +27,6 @@ async function credential(name: string): Promise<string | undefined> {
 
 const provider = createSingleTableSourceProvider({
   tikHubToken: await credential('TIKHUB_API_KEY'),
-  twitterApiKey: await credential('TWITTERAPI_IO_KEY'),
   youtubeApiKey: await credential('YOUTUBE_API_KEY'),
 })
 const repository = await SingleTableRepository.open(dataRoot)

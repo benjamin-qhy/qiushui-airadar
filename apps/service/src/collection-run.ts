@@ -11,8 +11,10 @@ import {
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { SourceRunResult } from '@qiushui-airadar/pipeline'
+import { readBilling, type RunBilling } from './run-billing.js'
 
 export interface CollectionRun {
+  billing?: RunBilling
   id: string
   pid: number
   status: 'running' | 'paused' | 'completed' | 'failed' | 'interrupted'
@@ -92,13 +94,14 @@ export async function readCollectionHistory(
   }
   const runs = await Promise.all(
     names
-      .filter((name) => name.endsWith('.json'))
-      .map(
-        async (name) =>
-          JSON.parse(
-            await readFile(path.join(directory, name), 'utf8')
-          ) as CollectionRun
-      )
+      .filter((name) => /^[a-f\d-]{36}\.json$/u.test(name))
+      .map(async (name) => {
+        const run = JSON.parse(
+          await readFile(path.join(directory, name), 'utf8')
+        ) as CollectionRun
+        run.billing = (await readBilling(root, run.id)) ?? run.billing
+        return run
+      })
   )
   return runs
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
@@ -145,6 +148,7 @@ export async function readCollectionRun(
 ): Promise<CollectionRun | null> {
   try {
     const run = JSON.parse(await readFile(file(root), 'utf8')) as CollectionRun
+    run.billing = (await readBilling(root, run.id)) ?? run.billing
     if (
       (run.status === 'running' || run.status === 'paused') &&
       !alive(run.pid)

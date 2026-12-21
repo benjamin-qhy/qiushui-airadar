@@ -53,6 +53,7 @@ const navigationGroups: Array<{
       { id: 'sources', label: '信源管理', icon: BookOpen },
       { id: 'collection-settings', label: '采集设置', icon: Cable },
       { id: 'models', label: '模型管理', icon: Bot },
+      { id: 'prompts', label: '流程与提示词', icon: ScrollText },
     ],
   },
   {

@@ -7,8 +7,10 @@ import {
   type ReaderCopy,
 } from './x-post-writing.js'
 import { contentCategories, contentThemes } from '@qiushui-airadar/domain'
-import { readFile } from 'node:fs/promises'
+import { readPrompt, type PromptSnapshot } from './prompt-library.js'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
+import { captureOpenRouterBilling } from './model-billing-capture.js'
 
 import { parse as parseYaml } from 'yaml'
 import { z } from 'zod'
@@ -308,7 +310,17 @@ function createGateway(
         },
       }
       const started = Date.now()
-      const executionOptions = { maxTokens, maxRetries: 0 }
+      const billingCapture =
+        model.provider === 'openrouter' ? captureOpenRouterBilling() : undefined
+      let httpStatus: number | undefined
+      const executionOptions = {
+        maxTokens,
+        maxRetries: 0,
+        onResponse: (response: { status: number }) => {
+          httpStatus = response.status
+        },
+        ...(billingCapture ? { fetch: billingCapture.fetch } : {}),
+      }
       const message =
         model.api === 'openai-codex-responses'
           ? await models.complete(
@@ -336,6 +348,11 @@ function createGateway(
           (block) => block.type !== 'text'
         ).length,
         usage: message.usage,
+        responseId: message.responseId,
+        billing: {
+          httpStatus,
+          ...(billingCapture ? await billingCapture.result() : {}),
+        },
       }
       if (message.stopReason === 'error') {
         const error = new Error(
@@ -411,6 +428,7 @@ export interface ContentFlowOptions {
   repository: SingleTableRepository
   gateway: SingleTableModelGateway
   promptsRoot: string
+  promptSnapshot?: PromptSnapshot
   original: OriginalContent
   profile: { interests: string[]; goals: string[]; exclusions: string[] }
   profileVersion?: string
@@ -549,7 +567,11 @@ async function call<T>(
   name: string = promptNames[stage],
   image?: PostImage
 ): Promise<{ value: T; metadata: SingleTableModelResponse }> {
-  const prompt = await readFile(path.join(options.promptsRoot, name), 'utf8')
+  const prompt = await readPrompt(
+    options.promptsRoot,
+    name,
+    options.promptSnapshot
+  )
   const system = getMarkdownSection(
     prompt,
     '发给模型的系统提示词',
@@ -741,9 +763,10 @@ async function writeXPost(
   const stem = short ? '06-AIHOT-X短帖' : '06-AIHOT-X长帖'
   const quoted = quote?.text
     ? render(
-        await readFile(
-          path.join(options.promptsRoot, stem + '引用.md'),
-          'utf8'
+        await readPrompt(
+          options.promptsRoot,
+          stem + '引用.md',
+          options.promptSnapshot
         ),
         {
           quoted_label: quote.authorHandle
@@ -896,7 +919,10 @@ export async function processSingleTableContent(
           maximumSourceCharacters: Infinity,
         }
       : original.platform === 'youtube'
-        ? { maximumVideoDurationSeconds: 1800, maximumSourceCharacters: Infinity }
+        ? {
+            maximumVideoDurationSeconds: 1800,
+            maximumSourceCharacters: Infinity,
+          }
         : (options.automaticTranslationLimits ?? {
             maximumVideoDurationSeconds: 1_800,
             maximumSourceCharacters: 27_000,
@@ -969,6 +995,15 @@ export async function translateSingleTableContent(
   const translationPrompt = isXPost
     ? '05-AIHOT-X帖子翻译.md'
     : promptNames.translate
+  const promptRevision = createHash('sha256')
+    .update(
+      await readPrompt(
+        options.promptsRoot,
+        translationPrompt,
+        options.promptSnapshot
+      )
+    )
+    .digest('hex')
   let metadata: SingleTableModelResponse | undefined
   try {
     const translated = await translateDocument({
@@ -985,7 +1020,7 @@ export async function translateSingleTableContent(
         options.repository.dataRoot,
         'translation-work'
       ),
-      promptVersion: `${isXPost ? 7 : 6}:${translationPrompt}`,
+      promptVersion: `${isXPost ? 7 : 6}:${translationPrompt}:${promptRevision}`,
       onPlan(total) {
         options.repository.beginTranslation(row.id, total)
       },

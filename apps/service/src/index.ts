@@ -46,9 +46,6 @@ import {
   createTikHubXProvider,
   createTikHubYouTubeProvider,
   createTikHubYouTubeTranscriptProvider,
-  createTwitterApiIoProvider,
-  fetchTwitterApiIoArticle,
-  isXArticleUrl,
   createYouTubeDataApiProvider,
   type CaptureProviderResponse,
   type SourceAdapter,
@@ -179,17 +176,10 @@ interface ProviderDefinition {
 
 const providerDefinitions: ProviderDefinition[] = [
   {
-    id: 'twitterapi.io',
-    name: 'TwitterAPI.io',
-    sourceType: 'x',
-    priority: 1,
-    secretEnv: 'TWITTERAPI_IO_KEY',
-  },
-  {
     id: 'tikhub-x',
     name: 'TikHub',
     sourceType: 'x',
-    priority: 2,
+    priority: 1,
     secretEnv: 'TIKHUB_API_KEY',
   },
   {
@@ -712,12 +702,6 @@ function adapterFor(
   captureResponse?: CaptureProviderResponse
 ): SourceAdapter | undefined {
   const tikhub = process.env.TIKHUB_API_KEY
-  if (providerId === 'twitterapi.io' && process.env.TWITTERAPI_IO_KEY) {
-    return createTwitterApiIoProvider({
-      apiKey: process.env.TWITTERAPI_IO_KEY,
-      captureResponse,
-    })
-  }
   if (providerId === 'youtube-data-api' && process.env.YOUTUBE_API_KEY) {
     return createYouTubeDataApiProvider({
       apiKey: process.env.YOUTUBE_API_KEY,
@@ -1019,14 +1003,7 @@ async function executeTask(
             : 'article-enrichment'
     if (mode === 'article-enrichment') {
       if (!content.canonicalUrl) throw new Error('Article URL is missing')
-      const enriched =
-        source.type === 'x' && isXArticleUrl(content.canonicalUrl)
-          ? await fetchTwitterApiIoArticle({
-              apiKey: process.env.TWITTERAPI_IO_KEY ?? '',
-              tweetId: content.externalId ?? '',
-              canonicalUrl: content.canonicalUrl,
-            })
-          : await enrichArticle(content.canonicalUrl)
+      const enriched = await enrichArticle(content.canonicalUrl)
       if (source.type === 'rss') {
         const canonicalId = `rss-${createHash('sha256')
           .update(`article:${enriched.canonicalUrl}`)

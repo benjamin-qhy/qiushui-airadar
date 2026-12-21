@@ -3,6 +3,7 @@ collection:
   schedule: '0 4 * * *'
   max_retries: 2
   mode: incremental
+  x_original_only: false
   process_media: false
   scan_concurrency: 4
   processing_concurrency: 3

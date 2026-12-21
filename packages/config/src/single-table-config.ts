@@ -169,6 +169,7 @@ export const runtimeConfigSchema = z.object({
       max_retries: z.number().int().min(0).max(10),
       serial_sources: z.literal(true).optional(),
       mode: z.enum(['incremental', 'timeline']).default('incremental'),
+      x_original_only: z.boolean().default(false),
       process_twitter_videos: z.boolean().default(false),
       process_media: z.boolean().optional(),
       scan_concurrency:
@@ -236,8 +237,8 @@ const orderedProviders = <T extends [string, ...string[]]>(values: T) =>
 
 export const providerRoutesSchema = z
   .object({
-    x_list: orderedProviders(['twitterapi.io', 'tikhub-x']),
-    x_article: orderedProviders(['twitterapi.io', 'native-http']),
+    x_list: orderedProviders(['tikhub-x']),
+    x_article: orderedProviders(['native-http']),
     youtube_list: orderedProviders(['youtube-data-api', 'tikhub-youtube']),
     youtube_captions: orderedProviders(['tikhub-youtube']),
     rss_list: orderedProviders(['native-rss']),
@@ -248,8 +249,8 @@ export const providerRoutesSchema = z
 export type ProviderRoutes = z.output<typeof providerRoutesSchema>
 
 export const defaultProviderRoutes: ProviderRoutes = {
-  x_list: ['twitterapi.io', 'tikhub-x'],
-  x_article: ['twitterapi.io', 'native-http'],
+  x_list: ['tikhub-x'],
+  x_article: ['native-http'],
   youtube_list: ['youtube-data-api', 'tikhub-youtube'],
   youtube_captions: ['tikhub-youtube'],
   rss_list: ['native-rss'],
@@ -265,15 +266,10 @@ export const providersConfigSchema = z.preprocess(
     const platforms = record.platforms as
       Record<string, { preferred?: string } | undefined> | undefined
     if (!platforms) return value
-    const xPreferred = platforms.x?.preferred
     const youtubePreferred = platforms.youtube?.preferred
     return {
       routes: {
         ...defaultProviderRoutes,
-        x_list:
-          xPreferred === 'tikhub-x'
-            ? ['tikhub-x', 'twitterapi.io']
-            : defaultProviderRoutes.x_list,
         youtube_list:
           youtubePreferred === 'tikhub-youtube'
             ? ['tikhub-youtube', 'youtube-data-api']
@@ -583,7 +579,7 @@ export interface SourceState {
       discovered_until?: string
       next_reconcile_at?: string
       pending_window?: {
-        mode: 'search' | 'timeline'
+        mode: 'timeline'
         since: string
         until: string
         cursor?: string
@@ -610,7 +606,11 @@ export async function loadSourceState(
             next_reconcile_at: z.iso.datetime().optional(),
             pending_window: z
               .object({
-                mode: z.enum(['search', 'timeline']),
+                // Older installations persisted `mode: search`; the search
+                // capability no longer exists, so resume as a timeline window.
+                mode: z
+                  .enum(['search', 'timeline'])
+                  .transform(() => 'timeline' as const),
                 since: z.iso.datetime(),
                 until: z.iso.datetime(),
                 cursor: z.string().optional(),

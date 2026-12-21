@@ -28,7 +28,6 @@ try {
   if (process.argv[2] === 'service') {
     for (const name of [
       'TIKHUB_API_KEY',
-      'TWITTERAPI_IO_KEY',
       'YOUTUBE_API_KEY',
       'GETBIJI_API_KEY',
       'GETBIJI_CLIENT_ID',

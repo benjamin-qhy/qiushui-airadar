@@ -11,10 +11,9 @@ import {
 } from '../packages/pipeline/src/index.js'
 import { RuntimeRepository } from '../packages/runtime/src/index.js'
 import {
+  createTikHubXProvider,
   createTikHubYouTubeTranscriptProvider,
-  createTwitterApiIoProvider,
   createYouTubeDataApiProvider,
-  fetchTwitterApiIoArticle,
 } from '../packages/source-adapters/src/index.js'
 
 function required(name: string): string {
@@ -65,8 +64,8 @@ const sources: Source[] = [
 const repository = await RuntimeRepository.open(testRoot)
 try {
   await repository.importSources(sources)
-  const x = createTwitterApiIoProvider({
-    apiKey: required('TWITTERAPI_IO_KEY'),
+  const x = createTikHubXProvider({
+    token: required('TIKHUB_API_KEY'),
   })
   const youtube = createYouTubeDataApiProvider({
     apiKey: required('YOUTUBE_API_KEY'),
@@ -135,11 +134,7 @@ try {
   for (const item of xResult.items) {
     if (item.content.kind !== 'article' || !item.platformIdentity) continue
     try {
-      const article = await fetchTwitterApiIoArticle({
-        apiKey: required('TWITTERAPI_IO_KEY'),
-        tweetId: item.externalId,
-        canonicalUrl: item.content.canonicalUrl,
-      })
+      const article = await enrichArticle(item.content.canonicalUrl)
       await repository.completeContentEnrichment(item.platformIdentity, article)
       xArticles += 1
     } catch {

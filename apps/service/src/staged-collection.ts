@@ -200,7 +200,7 @@ export async function collectInStages(
       entry.status = 'running'
       entry.discoveryPending = false
       let window: DiscoveryWindow = progress.pending_window ?? {
-        mode: settings.mode === 'incremental' ? 'search' : 'timeline',
+        mode: 'timeline',
         since: new Date(
           progress.discovered_until
             ? Date.parse(progress.discovered_until) -
@@ -209,7 +209,6 @@ export async function collectInStages(
         ).toISOString(),
         until,
       }
-      if (source.platform !== 'x') window = { ...window, mode: 'timeline' }
       let pages = 0
       let received = 0
       const batchLimit =
@@ -318,7 +317,6 @@ export async function collectInStages(
               .map((item) => item.publishedAt)
               .filter((date): date is string => Boolean(date))
             const oldPage =
-              window.mode === 'timeline' &&
               page.items.length > 0 &&
               dates.length === page.items.length &&
               dates.every((date) => Date.parse(date) < Date.parse(window.since))
@@ -334,22 +332,12 @@ export async function collectInStages(
               progress.pending_window = window
             } else {
               progress.pending_window = undefined
-              if (
-                window.mode === 'search' ||
-                settings.mode === 'timeline' ||
-                source.platform !== 'x'
-              )
-                progress.discovered_until = window.until
+              progress.discovered_until = window.until
               progress.last_collected_at = new Date().toISOString()
-              if (window.mode === 'timeline')
-                progress.next_reconcile_at = new Date(
-                  untilMs + settings.reconciliation_days * day
-                ).toISOString()
               const reconciliationDue =
                 source.platform === 'x' &&
                 settings.mode === 'incremental' &&
-                window.mode === 'search' &&
-                progress.next_reconcile_at &&
+                progress.next_reconcile_at !== undefined &&
                 Date.parse(progress.next_reconcile_at) <= untilMs
               if (
                 source.platform === 'x' &&
@@ -357,7 +345,7 @@ export async function collectInStages(
                 window.until < until
               ) {
                 window = {
-                  mode: 'search',
+                  mode: 'timeline',
                   since: new Date(
                     Date.parse(window.until) -
                       settings.overlap_hours * 3_600_000
@@ -366,6 +354,11 @@ export async function collectInStages(
                 }
                 progress.pending_window = window
               } else if (reconciliationDue) {
+                // Schedule once and advance the cadence now so the
+                // reconciliation pass itself is not scheduled again.
+                progress.next_reconcile_at = new Date(
+                  untilMs + settings.reconciliation_days * day
+                ).toISOString()
                 window = {
                   mode: 'timeline',
                   since: new Date(
@@ -375,10 +368,9 @@ export async function collectInStages(
                 }
                 progress.pending_window = window
               } else {
-                if (!progress.next_reconcile_at || window.mode === 'timeline')
-                  progress.next_reconcile_at = new Date(
-                    untilMs + settings.reconciliation_days * day
-                  ).toISOString()
+                progress.next_reconcile_at = new Date(
+                  untilMs + settings.reconciliation_days * day
+                ).toISOString()
                 work.scannedSources.push(source.id)
               }
             }

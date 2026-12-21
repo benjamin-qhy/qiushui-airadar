@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { CollectionControls, type CollectionData } from './collection-controls'
 import { ModelRetryControls } from './model-retry-controls'
+import { CollectionCostOverview } from './collection-cost-overview'
 
 export type { CollectionData } from './collection-controls'
 const time = (value?: string) =>
@@ -212,6 +213,7 @@ export function CollectionStatus({ initial }: { initial: CollectionData }) {
           </>
         )}
       </section>
+      {run && <CollectionCostOverview run={run} history={data.history ?? []} />}
       <section className='border-t pt-5'>
         <h2 className='font-semibold'>自动执行</h2>
         <p className='mt-2 text-sm'>
@@ -308,7 +310,7 @@ export function CollectionStatus({ initial }: { initial: CollectionData }) {
         <section className='space-y-3 border-t pt-5'>
           <h2 className='font-semibold'>采集历史</h2>
           <p className='text-sm text-muted-foreground'>
-            每轮记录永久保存；此处显示最近100轮。费用为已知接口的标价估算，不含AI，未知单价及失败扣费另行核对。
+            每轮记录永久保存，此处显示最近100轮。可在上方切换轮次查看费用与余额明细；旧轮次仅回填可核实部分。
           </p>
           <div className='overflow-x-auto'>
             <table className='w-full text-left text-sm'>
@@ -326,9 +328,13 @@ export function CollectionStatus({ initial }: { initial: CollectionData }) {
                     '翻译完成 / 失败',
                     '扫描耗时',
                     '总耗时',
-                    '接口费用估算',
+                    '已知费用合计',
                   ].map((label) => (
-                    <th key={label} scope='col' className='p-3'>
+                    <th
+                      key={label}
+                      scope='col'
+                      className='p-3 whitespace-nowrap'
+                    >
                       {label}
                     </th>
                   ))}
@@ -381,9 +387,11 @@ export function CollectionStatus({ initial }: { initial: CollectionData }) {
                       {duration(record.startedAt, record.endedAt)}
                     </td>
                     <td className='p-3'>
-                      {record.requests
-                        ? `$${record.requests.estimatedCostUsd.toFixed(5)}${record.requests.unknownPriceCount ? '（部分待核价）' : ''}`
-                        : '无调用计费记录'}
+                      {record.billing
+                        ? `$${(record.billing.actualUsd + record.billing.estimatedUsd).toFixed(6)}${record.billing.tracking === 'legacy' || record.billing.unknown ? '（不完整）' : record.billing.estimatedUsd ? '（含估算）' : ''}`
+                        : record.requests
+                          ? `$${record.requests.estimatedCostUsd.toFixed(5)}${record.requests.unknownPriceCount ? '（部分待核价）' : ''}`
+                          : '无调用计费记录'}
                     </td>
                   </tr>
                 ))}

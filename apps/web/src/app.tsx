@@ -8,6 +8,7 @@ import { ModelManagementPage } from '@/features/model-management-page'
 import { RuntimePage } from '@/features/runtime-page'
 import { RuntimeLogPage } from '@/features/runtime-log-page'
 import { SourcesPage } from '@/features/sources-page'
+import { PromptsPage } from '@/features/prompts-page'
 import type { PageKey } from '@/types'
 
 export { ContentCard } from '@/features/content-workspace'
@@ -47,6 +48,8 @@ export function App() {
         <CollectionSettingsPage />
       ) : page === 'models' ? (
         <ModelManagementPage />
+      ) : page === 'prompts' ? (
+        <PromptsPage />
       ) : page === 'runtime' ? (
         <RuntimePage />
       ) : page === 'runtime-log' ? (

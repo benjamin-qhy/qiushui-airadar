@@ -847,12 +847,12 @@ it('manages sources, provider credentials, connection tests, and validated YAML'
     })
     expect(providerSave.status).toBe(200)
     const routeSave = await mutate('/api/provider-routes/x_list', 'PUT', {
-      providers: ['tikhub-x', 'twitterapi.io'],
+      providers: ['tikhub-x'],
     })
     expect(routeSave.status).toBe(200)
     expect(await routeSave.json()).toMatchObject({
       saved: 'x_list',
-      providers: ['tikhub-x', 'twitterapi.io'],
+      providers: ['tikhub-x'],
     })
     const providers = await fetch(`${base}/api/providers`).then((response) =>
       response.text()
@@ -868,15 +868,15 @@ it('manages sources, provider credentials, connection tests, and validated YAML'
       routes: expect.arrayContaining([
         expect.objectContaining({
           id: 'x_list',
-          providers: ['tikhub-x', 'twitterapi.io'],
-          availableProviders: ['twitterapi.io', 'tikhub-x'],
+          providers: ['tikhub-x'],
+          availableProviders: ['tikhub-x'],
         }),
       ]),
     })
     const invalidInteractionRoute = await mutate(
       '/api/provider-routes/interaction',
       'PUT',
-      { providers: ['twitterapi.io'] }
+      { providers: ['tikhub-x'] }
     )
     expect(invalidInteractionRoute.status).toBe(404)
     const models = (await fetch(`${base}/api/models`).then((response) =>
